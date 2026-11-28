@@ -73,14 +73,14 @@ Seleccionar según riesgo:
 
 ## Baseline implementada en OLA 0
 
-Los tres repositorios privados aplican una baseline proporcional al estado actual:
+Los tres repositorios, públicos por decisión confirmada de LUIS el 2026-11-28, aplican una baseline proporcional al estado actual:
 
 - Dependency Graph, Dependabot alerts y Dependabot security updates sobre la rama predeterminada `develop`;
 - security updates agrupados por ecosistema mediante `.github/dependabot.yml`, sin actualizaciones ordinarias, auto-merge, registries privados o secretos;
 - Gitleaks 8.30.1 bloqueante dentro de cada job CI existente, descargado por versión exacta y validado con SHA-256 antes de escanear todo el historial Git con redacción completa;
 - auditorías npm y Python y scans Trivy existentes conservados sin relajar sus gates ni excepciones cerradas.
 
-No se habilitan GitHub Secret Protection, CodeQL, Dependency Review Action o attestations porque no están disponibles en el plan privado actual. SBOM, firma y provenance se difieren hasta la primera publicación inmutable; DAST y SAST adicional se reevaluarán cuando exista superficie funcional suficiente. La baseline no publica artefactos ni demuestra readiness Production.
+La inspección read-only del 2026-11-28 confirmó que Secret Scanning y Push Protection permanecen deshabilitados y que `develop` no tiene ruleset ni branch protection en los tres repositorios. La explicación histórica basada en el plan privado ya no describe el estado actual y la disponibilidad/selección de controles debe reevaluarse para repositorios públicos. SBOM, firma, provenance y publicación/promoción inmutable permanecen pendientes; DAST y SAST adicional deben evaluarse por riesgo. Gitleaks 8.30.1 revisó los tres historiales completos sin hallazgos, pero no sustituye protección de push ni controles de rama. La baseline no demuestra readiness Production.
 
 ## Vulnerabilidades
 

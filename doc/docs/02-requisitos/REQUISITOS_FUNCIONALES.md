@@ -132,6 +132,7 @@
 - **RF-AUT-006:** integrar n8n sin transferirle reglas centrales.
 - **RF-AUT-007:** fallo de n8n no elimina/revierte operaciones válidas del core.
 - **RF-AUT-008:** cambios relevantes pueden notificarse al frontend por SSE.
+- **Decisión AC-JAXON-106:** `RF-AUT-006|007` quedan `DIFERIDO_CONDICIONAL` hasta existir un workflow externo concreto y verificable. No están implementados, cancelados, `DONE` ni verificados y no son gate del cierre funcional actual de OLA 6.
 
 ## MOD-08 -- Auditoría y Reportes
 

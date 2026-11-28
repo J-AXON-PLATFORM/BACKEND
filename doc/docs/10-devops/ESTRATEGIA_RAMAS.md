@@ -27,4 +27,4 @@ Definir:
 - Cambiar la rama predeterminada no fusiona ni altera `main`, cuya promoción sigue requiriendo el flujo aprobado.
 - El trabajo normal nace desde `develop` en ramas cortas `feature/*`, `fix/*`, `refactor/*`, `test/*`, `docs/*`, `chore/*` o `ci/*` y vuelve mediante Pull Request con CI verde.
 - Un hotfix nace de `main`, vuelve mediante Pull Request a `main` y después se sincroniza con `develop`.
-- No se permiten force-push o eliminación de `main`/`develop`; los rulesets continúan pendientes por las limitaciones del plan privado actual.
+- No se permiten force-push o eliminación de `main`/`develop`. Los repositorios son públicos desde la decisión confirmada el 2026-11-28, pero la inspección read-only mantiene `main`/`develop` sin rulesets ni branch protection; la disciplina de PR/checks sigue siendo operativa hasta un alcance GitHub autorizado.
