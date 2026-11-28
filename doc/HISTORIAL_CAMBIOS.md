@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## Cierre funcional de OLA 6 y readiness inicial de OLA 7 -- AC-JAXON-106, 2026-11-28
+
+`AC-JAXON-106` cierra funcionalmente OLA 6 con Audit, Reporting v1 y `OLA6-AUT-001a` ya verificados. n8n queda `DIFERIDO_CONDICIONAL`: `RF-AUT-006|007` y `HU-AUT-006` no se eliminan ni se marcan implementados, `DONE` o verificados; solo se reabren ante un workflow externo real con owner, efecto, contrato/sandbox, seguridad, límites y resultado E2E observable.
+
+`SPIKE-OLA7-READINESS-001` inventaría por separado gaps funcionales v1, gates técnicos, decisiones por instalación, backlog no bloqueante y evidencia representativa pendiente. Propone como primer bloque no autorizado packaging Linux x86_64 `onedir` de Agent y Discovery Executor con PyInstaller fijado, sin publicación, daemon, nuevas capacidades o Production.
+
+LUIS confirma que `BACKEND`, `FRONTEND` y `AUTOMATION-COLLECTOR` permanecerán públicos. La API verificó `private=false`; los tres historiales pasaron Gitleaks 8.30.1 sin hallazgos. Persisten como gaps de OLA 7 Secret Scanning/Push Protection deshabilitados y ausencia de rulesets/branch protection. Este cierre no modifica GitHub ni implementa controles.
+
+---
+
 ## Primera regla Automation y notificación in-app -- OLA6-AUT-001a, 2026-12-02
 
 `AC-JAXON-105` cierra la primera vertical interna Automation/Notificaciones: Support entrega durablemente el único trigger `TICKET_STATUS_CHANGED` 2.0 autorizado; Automation deduplica y ejecuta `SUPPORT_WAITING_FOR_REQUESTER_NOTIFY_REQUESTER`, persiste la notificación propia `TICKET_WAITING_FOR_REQUESTER`, terminaliza la ejecución y entrega su hecho a Audit. OpenAPI 8.5 añade listado propio y transición `READ`; el frontend incorpora bandeja autenticada con caché por usuario, filtros/paginación y actualización exclusivamente explícita.

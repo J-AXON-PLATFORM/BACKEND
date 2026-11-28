@@ -53,6 +53,8 @@
 ### EP-07 Automatización
 `HU-AUT-001` regla; `002` ejecución por evento; `003` notificación; `004` SSE; `005` solicitud a módulo; `006` n8n controlado.
 
+`HU-AUT-006` permanece `DIFERIDO_CONDICIONAL` por `AC-JAXON-106`: no está cancelada, `DONE`, implementada ni verificada y solo se reactiva ante un workflow externo concreto. OLA 6 queda funcionalmente cerrada sin convertir este elemento en completado.
+
 ### EP-08 Auditoría/Reportes
 `HU-AUD-001` evento auditable; `002` consultar auditoría; `003` reportar activos; `004` Agents; `005` tickets.
 
@@ -81,6 +83,8 @@ Backlog inicial: **11 épicas y 85 elementos** (58 historias funcionales + 27 el
 - OLA 5: IA/RAG.
 - OLA 6: Automatización + Auditoría/Reportes.
 - OLA 7: hardening integral + release v1.
+
+`SPIKE-OLA7-READINESS-001` no autoriza implementación y propone comenzar OLA 7 por un corte pequeño de packaging Linux `onedir` de Agent y Discovery Executor; después, publicación/promoción inmutable, QA/despliegue, datos/DR, observabilidad y evidencia representativa. La secuencia debe convivir con el cierre explícito de las capacidades funcionales v1 aún pendientes.
 
 Primera vertical: login -> crear/consultar activo -> registrar Agent -> recibir/validar snapshot -> visualizar información técnica.
 

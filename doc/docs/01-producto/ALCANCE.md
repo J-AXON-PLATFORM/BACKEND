@@ -16,7 +16,7 @@ J-AXON v1 permitirá administrar activos tecnológicos de una organización, rec
 - MOD-02 Discovery: rangos autorizados, trabajos, dispositivos detectados, revisión e incorporación autorizada.
 - MOD-04 Soporte: ciclo básico completo de ticket, activo asociado, asignación, conversación, adjuntos e historial.
 - MOD-05 IA+RAG: fuentes autorizadas, indexación pgvector, consulta con referencias y asistencia a soporte.
-- MOD-07 Automatización: reglas/notificaciones básicas, SSE e integración n8n controlada.
+- MOD-07 Automatización: reglas/notificaciones básicas y SSE selectivo. La integración n8n controlada permanece como evolución `DIFERIDO_CONDICIONAL`, activable solo ante un workflow externo real; no es gate del cierre funcional actual de OLA 6 ni se considera implementada.
 - MOD-08 Auditoría/Reportes: eventos relevantes y reportes esenciales.
 
 Los ocho módulos forman parte de v1, pero no todos tienen la misma profundidad.

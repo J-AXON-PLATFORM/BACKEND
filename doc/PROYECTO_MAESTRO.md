@@ -3,8 +3,8 @@
 > **Clasificación:** OBLIGATORIO  
 > **Versión del framework:** 1.0.0  
 > **Proyecto:** J-AXON  
-> **Revisión de continuidad:** CKP-JAXON-005 | `OLA6-AUT-001a`: primera regla Automation y notificación in-app, 2026-12-02
-> **Estado documental:** baseline v1 `DESIGN_READY`; OLA 5, Audit, Reporting v1 y `OLA6-AUT-001a` integrados y verificados; no existe siguiente incremento autorizado; `PRODUCTION_READY = NO`.
+> **Revisión de continuidad:** CKP-JAXON-005 | cierre funcional OLA 6 y `SPIKE-OLA7-READINESS-001`, 2026-11-28
+> **Estado documental:** baseline v1 `DESIGN_READY`; OLA 6 funcionalmente cerrada; n8n `DIFERIDO_CONDICIONAL`; readiness inicial de OLA 7 analizado sin implementación autorizada; `PRODUCTION_READY = NO`.
 > **Regla:** Los acuerdos aprobados son diseño/forma de trabajo, no evidencia de implementación. Los campos que siguen `POR_DECIDIR` no deben inventarse.
 
 Para continuidad leer, en este orden: [REGISTRO_ACUERDOS_JAXON.md](docs/00-gobierno/REGISTRO_ACUERDOS_JAXON.md), [TRABAJO_ACTUAL.md](docs/16-contexto/TRABAJO_ACTUAL.md), este `PROYECTO_MAESTRO.md` y [PENDIENTES_JAXON.md](docs/16-contexto/PENDIENTES_JAXON.md). El checkpoint conversacional se distribuye aparte del framework como `CHECKPOINT_JAXON_CKP_005.md`.
@@ -22,9 +22,9 @@ Para continuidad leer, en este orden: [REGISTRO_ACUERDOS_JAXON.md](docs/00-gobie
 - Ubicación de documentación general: `backend/doc/`.
 - Perfil documental: `ESTANDAR`.
 - Responsable de aprobar decisiones significativas: usuario promotor de J-AXON; identidad formal `POR_DECIDIR`.
-- Fecha de última revisión: 2026-12-02.
+- Fecha de última revisión de continuidad: 2026-11-28.
 - Refinamiento aprobado hasta: **Lote 54**. Lotes 49--54 consolidan Support, Inventory, Collector tasks, Audit/Reporting, contratos/eventos internos y readiness. **No existe próximo lote de refinamiento funcional planificado antes de implementación**; cualquier implementación requiere autorización expresa.
-- Estado funcional: Identity, Inventory y Agent/Collector autorizados, Support hasta lifecycle terminal, Discovery hasta creación/vínculo `INCORPORATED`, OLA 5, Audit, Reporting v1 y la primera vertical Automation `OLA6-AUT-001a` están integrados y verificados. Otros triggers, reglas, acciones y canales Automation permanecen fuera.
+- Estado funcional: Identity, Inventory y Agent/Collector autorizados, Support hasta lifecycle terminal, Discovery hasta creación/vínculo `INCORPORATED`, OLA 5, Audit, Reporting v1 y la primera vertical Automation `OLA6-AUT-001a` están integrados y verificados. OLA 6 queda funcionalmente cerrada por `AC-JAXON-106`; n8n y otros triggers, reglas, acciones y canales permanecen fuera, y n8n está `DIFERIDO_CONDICIONAL`.
 
 ## 1. Identidad
 
@@ -372,11 +372,11 @@ Perfil documental: `ESTANDAR`. Ver `docs/00-gobierno/MATRIZ_ACTIVACION.md`.
 - CI de PR no usa secretos productivos; cancelar CI obsoleto del mismo PR cuando sea seguro.
 - Backend CI: compile, unit, verificación modular, PostgreSQL/Flyway, contratos y SFTP cuando aplique.
 - Estado backend: `Backend CI` ejecuta `clean verify`, incluidas pruebas OpenAPI 1.0--2.3, JSON Schema/fixtures/manifest, PostgreSQL/Flyway, SFTPGo y modularidad, y conserva Compose, Testcontainers, builds, smoke y scans. El backup/restore lógico incluye Agent, identidad técnica y outboxes. `oasdiff` 1.33.0 se descarga por versión exacta y SHA-256 para bloquear breaking changes entre versiones consecutivas. No hay secretos, publicación o despliegue.
-- Los rulesets y protecciones automáticas del repositorio privado no están aplicados por la limitación del plan actual. PR y checks verdes se exigen operativamente, pero GitHub no bloquea técnicamente una fusión incorrecta. `main` y `develop` pueden quedar temporalmente en commits distintos.
+- Los tres repositorios son públicos por decisión confirmada el 2026-11-28. Continúan sin rulesets ni branch protection en `develop`; PR y checks verdes se exigen operativamente, pero GitHub no bloquea técnicamente una fusión incorrecta. Secret Scanning y Push Protection permanecen deshabilitados. `main` y `develop` pueden quedar temporalmente en commits distintos.
 - Frontend CI: `npm ci`, lint, typecheck, Vitest/RTL y `next build`.
 - Estado frontend: `Frontend CI` ejecuta esos gates y auditorías de producción/completa en PR hacia `develop/main`, push a `develop` y manualmente. Ambas auditorías están limpias tras el refresh puntual autorizado de `undici` y `zod` transitivos de desarrollo; el verificador permanece cerrado ante cualquier hallazgo no reconocido.
 - Python CI: `uv sync --locked`, Ruff, pytest, contratos/SFTP y packaging cuando aplique.
-- Estado Python: `Python CI` ejecuta sincronización estricta, lock, Ruff, pytest, build, auditoría, verificación local del bundle y ambos entrypoints. `cryptography` 50.0.2 genera la identidad Ed25519 local; `jsonschema` 4.26.0 y `referencing` 0.37.0 validan contratos Agent offline; Paramiko 5.0.0 implementa SFTP con host key fijada. PyInstaller permanece pendiente.
+- Estado Python: `Python CI` ejecuta sincronización estricta, lock, Ruff, pytest, build, auditoría, verificación local del bundle y ambos entrypoints. `cryptography` 50.0.2 genera la identidad Ed25519 local; `jsonschema` 4.26.0 y `referencing` 0.37.0 validan contratos Agent offline; Paramiko 5.0.0 implementa SFTP con host key fijada. PyInstaller permanece pendiente y es el primer bloque recomendado, no autorizado, por `SPIKE-OLA7-READINESS-001`.
 - Dockerfiles backend/frontend multi-stage; runtime no-root.
 - Una imagen por componente/version; tags SemVer + Git SHA y promoción por digest inmutable. `latest` no es identidad de deployment.
 - Local usa Compose principalmente para infraestructura y permite ejecución nativa de backend/frontend; Development integra imágenes de CI; Test es efímero; QA estable con datos sintéticos; Production consume artefactos publicados/promovidos y no compila código fuente.
@@ -491,7 +491,7 @@ Perfil documental: `ESTANDAR`. Ver `docs/00-gobierno/MATRIZ_ACTIVACION.md`.
 
 ## 19. Git y colaboración
 
-- Organización oficial nueva verificada: `J-AXON-PLATFORM`. Repositorios privados verificados: `BACKEND` (`https://github.com/J-AXON-PLATFORM/BACKEND`), `FRONTEND` (`https://github.com/J-AXON-PLATFORM/FRONTEND`) y `AUTOMATION-COLLECTOR` (`https://github.com/J-AXON-PLATFORM/AUTOMATION-COLLECTOR`).
+- Organización oficial nueva verificada: `J-AXON-PLATFORM`. `BACKEND` (`https://github.com/J-AXON-PLATFORM/BACKEND`), `FRONTEND` (`https://github.com/J-AXON-PLATFORM/FRONTEND`) y `AUTOMATION-COLLECTOR` (`https://github.com/J-AXON-PLATFORM/AUTOMATION-COLLECTOR`) fueron creados/publicados históricamente como privados y son públicos por decisión confirmada de LUIS el 2026-11-28.
 - Los nombres lógicos canónicos permanecen `backend`, `frontend` y `automation-collector`; GitHub no distingue efectivamente mayúsculas y minúsculas en estos identificadores. La separación respecto de la organización histórica `j-axon` se debe al identificador distinto `J-AXON-PLATFORM`; `j-axon` y sus repositorios preexistentes no fueron modificados y no son los repositorios oficiales de este nuevo inicio.
 - Los tres repositorios tienen Git local y remoto SSH `origin`. En `frontend`, `main` apunta a `ffec9bdd39d5168ed5f7d3bbaa68d5d4bc5860ab` y `develop` al squash de CI `0a34d6dadacc95351544996235faf6bcb0b21b65`. En `automation-collector`, `main` apunta a `a1079d8d5bac0d0436daae844e0b1ba9e42a9d12` y `develop` al squash de CI `a040c5fba34fae22903088b82191e8355deaab26`. Las ramas siguen sus remotos.
 - Las autorizaciones específicas consumidas se limitaron a las fundaciones, publicaciones, CI y sincronizaciones documentales ejecutadas. No autorizan operar backlog remoto, crear otros Pull Requests o workflows, configurar rulesets, crear tags/releases/Packages/artefactos ni desplegar.
@@ -546,6 +546,63 @@ Perfil documental: `ESTANDAR`. Ver `docs/00-gobierno/MATRIZ_ACTIVACION.md`.
 - Riesgos continúan `ABIERTO` hasta evidencia de implementación/prueba; capacidad ~1000 Agents solo puede declararse verificada tras benchmark representativo.
 - DoR/DoD y olas 0--7 permanecen vigentes. La primera vertical E2E ya fue alcanzada por incrementos acotados; las capacidades restantes requieren su propia delimitación y autorización.
 - Aprobar diseño/documentación no autoriza repositorios, ramas, Issues, Projects, workflows, código ni despliegues. La autorización debe ser expresa y con alcance.
+
+## 20.2 SPIKE-OLA7-READINESS-001 -- inventario y secuencia recomendada
+
+El spike queda completado como análisis, no como implementación ni autorización. `PRODUCTION_READY = NO`.
+
+### Producto v1 aún incompleto
+
+La existencia de journeys verticales verificados no equivale a cumplimiento completo de todo el catálogo v1. Continúan pendientes, entre otras capacidades: gestión posterior de usuarios y permisos; revocación/rotación Agent; actualización administrativa, responsable/ubicación, estado, configuración aceptada e historial Inventory; tareas `COLLECT_NETWORK_STATE|COLLECT_SOFTWARE_INVENTORY`, spool/periodicidad y operación de servicio; reasignación, adjuntos y búsqueda Support; generación/asistencia RAG; y otras reglas/canales Automation. Antes de declarar una release v1 completa debe implementarse cada capacidad seleccionada o aprobarse un cambio explícito de alcance. n8n es la única capacidad de esta lista declarada `DIFERIDO_CONDICIONAL` por `AC-JAXON-106`.
+
+### Gates técnicos de release pendientes
+
+- packaging PyInstaller por sistema operativo soportado; hoy solo existe ejecución Python POSIX y builds wheel/sdist;
+- publicación inmutable de imágenes backend/frontend y paquetes Python, promoción sin rebuild por digest/checksum, SBOM, provenance/firma según decisión y política de retención;
+- entorno QA estable reproducible, datos sintéticos, matriz de versiones y recorrido E2E de release;
+- topología/versionado de despliegue, migración explícita, instalación, upgrade, smoke, rollback/roll-forward y configuración operativa;
+- reverse proxy, TLS, DNS y runtime secrets reales por instalación;
+- base backup PostgreSQL, WAL/PITR, backup documental, cifrado, almacenamiento externo al dominio de fallo y restore integral;
+- Prometheus/Loki/Tempo/Grafana, dashboards, alertas y validación de SLI/SLO;
+- carga, capacidad, spike, soak, resiliencia y evidencia RPO/RTO representativas;
+- inventario cerrado de variables/secretos, valores por entorno, owner y runbooks.
+
+Los tres repositorios públicos conservan Dependabot y Gitleaks, pero carecen de rulesets/branch protection y tienen Secret Scanning/Push Protection deshabilitados. La disponibilidad pública no convierte esos controles en implementados.
+
+La configuración ejecutable actual está concentrada en `backend/src/main/resources/application.yml`, `compose.yaml` y `.env.example`: cubre Local y defaults de aplicación, no una matriz QA/Production aprobada. Antes de QA deben clasificarse todas las `JAXON_*`, `PG*` y `NEXT_PUBLIC_*` por componente, entorno, secreto/no secreto, obligatoriedad, default permitido, owner y rotación; `NEXT_PUBLIC_JAXON_API_URL` debe seguir siendo exclusivamente pública. No se consideran “variables reales” los valores ficticios de los harness.
+
+Los workflows actuales usan runners estándar `ubuntu-24.04` y no publican artefactos. La documentación de billing de GitHub consultada el 2026-11-28 indica que el cómputo de runners estándar en repositorios públicos no consume el presupuesto incluido; larger runners, Packages, artefactos y exceso de caché sí tienen límites/coste propios. El job `DOCS_ONLY` no restaura/guarda la caché SFTPGo ni sube artefactos. La política Actions de la organización no pudo consultarse porque el token disponible carece de permiso administrativo y debe verificarla un owner antes de introducir publicación o runners distintos.
+
+### Decisiones obligatorias por instalación
+
+Antes de Production deben fijarse hardware y recursos, virtualización/topología/red, medio físico `DocumentStorage`, storage de backups y claves, reverse proxy, DNS, PKI/certificados, mecanismo de runtime secrets, owner operativo, ventana de soporte, puertos/accesos y estrategia de despliegue. No deben inventarse en un incremento genérico.
+
+### Evidencia pendiente y backlog no bloqueante
+
+Capacidad de 1000 Agents, tuning DB/JVM/pools, thresholds adicionales, hardware mínimo, SLO/RPO/RTO y frecuencia final de drills permanecen `EVIDENCE_DRIVEN`. n8n, otros canales Automation, BI avanzado, HA, Kubernetes, cloud/IaC y SLA comercial no bloquean el core en su estado aprobado.
+
+### Secuencia corta recomendada, no autorizada
+
+1. **`OLA7-PKG-001a` propuesto:** packaging Linux x86_64 `onedir` separado de Agent y Discovery Executor en `automation-collector`.
+2. **Supply chain y promoción:** publicación inmutable de componentes, SBOM/provenance/firma decidida y promoción por digest sin rebuild.
+3. **QA y despliegue seguro:** topología QA, proxy/TLS/DNS/secrets ficticios o protegidos, instalación/upgrade/smoke/rollback.
+4. **Protección de datos y DR:** base backup+WAL/PITR, documentos, cifrado, copia fuera de dominio y restore integral.
+5. **Observabilidad y operación:** stack, dashboards, alertas, runbooks y owners.
+6. **Evidencia de release:** regresión cross-browser, seguridad, resiliencia, carga/capacidad/soak y drill RTO/RPO.
+
+El primer bloque propuesto afecta solo `automation-collector`; fija PyInstaller 6.22.x, crea bundles `onedir` separados con contratos incluidos, manifiesto/checksums y pruebas desde el bundle sin depender del entorno editable. Excluye publicación, Release/Package, firma, daemon/servicio, self-update, nuevas capacidades, cambios contractuales, otros sistemas operativos, backend/frontend y Production. Debe delimitar plataformas, entradas incluidas, reproducibilidad verificable, auditoría de dependencias y criterios negativos antes de solicitar autorización.
+
+Detalle preparatorio de `OLA7-PKG-001a`, todavía **no aprobado**:
+
+- **Objetivo:** obtener dos unidades instalables Linux x86_64 verificables, una para `jaxon-agent` y otra para `jaxon-discovery-executor`, desde el mismo commit y lockfile.
+- **Repositorio y fronteras:** solo `automation-collector`; programas e identidades continúan separados. No afecta módulos backend ni frontend.
+- **Acuerdos/requisitos aplicables:** AC-JAXON-017/018/024/041, Python 3.14.x, PyInstaller 6.22.x `onedir`, mínimo privilegio, contratos vendorizados y ausencia de self-update. AC-JAXON-041 fija el packaging del Agent; extender la misma herramienta al Discovery Executor forma parte de esta propuesta y no se presenta como decisión ya aprobada.
+- **Contratos/datos:** Agent 1.0 y Discovery Job/Result 1.0 permanecen byte a byte; no OpenAPI, migraciones ni datos de negocio. Cada bundle incluye únicamente su contrato público necesario.
+- **Seguridad:** build limpio desde `uv.lock`; dependencia fijada; auditoría existente; prohibición de claves, `sftp.json`, ledgers, credenciales y configuración real en bundle/logs; inventario de contenido; SHA-256 aporta integridad, no firma/autenticidad.
+- **Criterios de aceptación:** `uv lock --check`, Ruff, pytest y verificadores de bundles contractuales verdes; build de ambos `onedir`; ejecución de smoke desde directorio limpio sin `uv`, venv ni source tree; `--help`/errores seguros; inicialización temporal con modos privados; carga offline de contratos; manifiesto cerrado con versión, commit, plataforma, entrypoint, archivos y hashes; segunda construcción limpia funcionalmente equivalente; ningún acceso de red durante build salvo resolución previamente declarada de dependencias.
+- **Pruebas negativas:** contrato ausente/alterado, bundle cruzado, plataforma no soportada, estado parcial, permisos inseguros y contenido inesperado deben fallar cerrado.
+- **Fuera de alcance:** publicación o retención remota, GitHub Release/Package, GHCR, firma/provenance, Windows/macOS, instalador, daemon/systemd, cuenta de servicio, upgrade/self-update, polling o retries nuevos, spool general, nuevas capabilities y SFTPGo Production.
+- **Operación remota eventual:** cualquier implementación necesitaría autorización expresa para rama/PR y, si modifica el workflow existente para construir los bundles, debe clasificar y verificar ese cambio por riesgo; este spike no concede ese permiso.
 
 ## 21. Reglas para IA
 
@@ -614,4 +671,4 @@ Cuando exista `POR_DECIDIR` o más de un camino razonable:
 
 ### Siguiente fase
 
-Baseline `DESIGN_READY`, con OLA 5, Audit, Reporting v1 y `OLA6-AUT-001a` integrados y verificados. `BACKEND#73`, squash `fba8cd5747015424a8bfeb66a4f09afb3caba0c7`, tuvo runs verdes `46107806758`/`46108784813`; `FRONTEND#37`, squash `829534145329c9f93fb32d14b7c35012e30e0a63`, tuvo runs verdes `46111702406`/`46111890677`. Los cuatro clasificaron `APPLICATION` y finalizaron en `run_attempt=1`. No existe siguiente incremento autorizado. `PRODUCTION_READY = NO`.
+Baseline `DESIGN_READY`, con OLA 6 funcionalmente cerrada por `AC-JAXON-106`, n8n `DIFERIDO_CONDICIONAL` y `SPIKE-OLA7-READINESS-001` completado solo como análisis. `OLA7-PKG-001a` es la primera propuesta, no un acuerdo ni una autorización. `PRODUCTION_READY = NO`.
