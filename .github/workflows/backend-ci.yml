@@ -30,6 +30,9 @@ jobs:
     timeout-minutes: 5
     outputs:
       level: ${{ steps.classify.outputs.level }}
+      backend_image: ${{ steps.classify.outputs.backend }}
+      postgres_image: ${{ steps.classify.outputs.postgres }}
+      sftpgo_image: ${{ steps.classify.outputs.sftpgo }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,6 +55,8 @@ jobs:
           case "${GITHUB_EVENT_NAME}" in
             workflow_dispatch)
               printf 'level=%s\n' "${DISPATCH_LEVEL:-PLATFORM_FULL}" >> "${GITHUB_OUTPUT}"
+              : > "${changed_paths}"
+              ./scripts/ci/image-change-plan.py "${changed_paths}"
               exit 0
               ;;
             pull_request)
@@ -63,12 +68,14 @@ jobs:
                 --jq '.[] | select(.merged_at != null and .base.ref == "develop") | .number')
               if (( ${#pr_numbers[@]} != 1 )); then
                 printf 'level=PLATFORM_FULL\n' >> "${GITHUB_OUTPUT}"
+                ./scripts/ci/image-change-plan.py --all
                 exit 0
               fi
               pr_number="${pr_numbers[0]}"
               merge_sha="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${pr_number}" --jq '.merge_commit_sha')"
               if [[ "${merge_sha}" != "${GITHUB_SHA}" ]]; then
                 printf 'level=PLATFORM_FULL\n' >> "${GITHUB_OUTPUT}"
+                ./scripts/ci/image-change-plan.py --all
                 exit 0
               fi
               gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${pr_number}/files?per_page=100" \
@@ -76,16 +83,18 @@ jobs:
               ;;
             *)
               printf 'level=PLATFORM_FULL\n' >> "${GITHUB_OUTPUT}"
+              ./scripts/ci/image-change-plan.py --all
               exit 0
               ;;
           esac
           ./scripts/ci/classify-changes.sh "${changed_paths}"
+          ./scripts/ci/image-change-plan.py "${changed_paths}"
 
   backend-verification:
     name: Backend verification
     needs: classify
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       CI_LEVEL: ${{ needs.classify.outputs.level }}
     steps:
@@ -112,6 +121,13 @@ jobs:
           tar --extract --gzip --file "${archive_path}" --directory "${RUNNER_TEMP}" gitleaks
           "${RUNNER_TEMP}/gitleaks" git --redact=100 --verbose .
 
+      - name: Verify image publication gates
+        if: env.CI_LEVEL == 'PLATFORM_FULL'
+        run: |
+          python3 scripts/ci/test-image-change-plan.py
+          python3 scripts/ci/test-infrastructure-image.py
+          python3 scripts/ci/test-development-image.py
+
       - name: Set up Java 25
         if: env.CI_LEVEL != 'DOCS_ONLY'
         uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
@@ -137,6 +153,39 @@ jobs:
           --db-repository public.ecr.aws/aquasecurity/trivy-db:2
           --exit-code 1 --severity HIGH,CRITICAL --scanners vuln --no-progress
           jaxon-postgres-pgvector-test:18.6-0.8.6
+
+      - name: Build generic PostgreSQL pgvector runtime
+        if: needs.classify.outputs.postgres_image == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          source_date_epoch="$(git show --no-show-signature -s --format=%ct "${COMMIT_SHA}")"
+          created="$(date --utc --date="@${source_date_epoch}" '+%Y-%m-%dT%H:%M:%SZ')"
+          docker build \
+            --platform linux/amd64 \
+            --provenance=false \
+            --file docker/postgres-pgvector-runtime.Dockerfile \
+            --build-arg "SOURCE_DATE_EPOCH=${source_date_epoch}" \
+            --build-arg "VCS_REF=${COMMIT_SHA}" \
+            --build-arg "IMAGE_VERSION=dev-${COMMIT_SHA}" \
+            --build-arg "BUILD_DATE=${created}" \
+            --tag jaxon-postgres-pgvector:ci \
+            .
+
+      - name: Verify generic PostgreSQL pgvector runtime
+        if: needs.classify.outputs.postgres_image == 'true' || github.event_name == 'workflow_dispatch'
+        run: ./scripts/verify-infrastructure-image.sh postgres-pgvector jaxon-postgres-pgvector:ci
+
+      - name: Scan generic PostgreSQL pgvector runtime
+        if: needs.classify.outputs.postgres_image == 'true' || github.event_name == 'workflow_dispatch'
+        run: >-
+          docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa
+          image --db-repository ghcr.io/aquasecurity/trivy-db:2
+          --db-repository public.ecr.aws/aquasecurity/trivy-db:2
+          --timeout 10m
+          --exit-code 1 --severity HIGH,CRITICAL --scanners vuln --no-progress
+          jaxon-postgres-pgvector:ci
 
       - name: Verify Local/Test SFTPGo build cache key
         if: env.CI_LEVEL == 'PLATFORM_FULL'
@@ -183,6 +232,53 @@ jobs:
         with:
           path: /tmp/jaxon-sftpgo-build-cache
           key: ${{ steps.sftpgo-cache-key.outputs.key }}
+
+      - name: Verify generic SFTPGo source and upstream tests
+        if: needs.classify.outputs.sftpgo_image == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          ./docker/sftpgo/verify-source.sh
+          source_date_epoch="$(git show --no-show-signature -s --format=%ct "${COMMIT_SHA}")"
+          docker build \
+            --platform linux/amd64 \
+            --provenance=false \
+            --file docker/sftpgo-runtime.Dockerfile \
+            --build-arg "SOURCE_DATE_EPOCH=${source_date_epoch}" \
+            --target verification \
+            .
+
+      - name: Build generic SFTPGo runtime
+        if: needs.classify.outputs.sftpgo_image == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          source_date_epoch="$(git show --no-show-signature -s --format=%ct "${COMMIT_SHA}")"
+          created="$(date --utc --date="@${source_date_epoch}" '+%Y-%m-%dT%H:%M:%SZ')"
+          docker build \
+            --platform linux/amd64 \
+            --provenance=false \
+            --file docker/sftpgo-runtime.Dockerfile \
+            --build-arg "SOURCE_DATE_EPOCH=${source_date_epoch}" \
+            --build-arg "VCS_REF=${COMMIT_SHA}" \
+            --build-arg "IMAGE_VERSION=dev-${COMMIT_SHA}" \
+            --build-arg "BUILD_DATE=${created}" \
+            --tag jaxon-sftpgo:ci \
+            .
+
+      - name: Verify generic SFTPGo runtime
+        if: needs.classify.outputs.sftpgo_image == 'true' || github.event_name == 'workflow_dispatch'
+        run: ./scripts/verify-infrastructure-image.sh sftpgo jaxon-sftpgo:ci
+
+      - name: Scan generic SFTPGo runtime
+        if: needs.classify.outputs.sftpgo_image == 'true' || github.event_name == 'workflow_dispatch'
+        run: >-
+          docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa
+          image --db-repository ghcr.io/aquasecurity/trivy-db:2
+          --db-repository public.ecr.aws/aquasecurity/trivy-db:2
+          --exit-code 1 --severity HIGH,CRITICAL --scanners vuln --no-progress
+          jaxon-sftpgo:ci
 
       - name: Release SFTPGo build cache
         if: env.CI_LEVEL == 'PLATFORM_FULL'
@@ -263,7 +359,7 @@ jobs:
         if: >-
           github.event_name == 'push' &&
           github.ref == 'refs/heads/develop' &&
-          env.CI_LEVEL != 'DOCS_ONLY'
+          needs.classify.outputs.backend_image == 'true'
         run: |
           mkdir --parents "${RUNNER_TEMP}/development-image"
           docker run --rm \
@@ -279,7 +375,7 @@ jobs:
         if: >-
           github.event_name == 'push' &&
           github.ref == 'refs/heads/develop' &&
-          env.CI_LEVEL != 'DOCS_ONLY'
+          needs.classify.outputs.backend_image == 'true'
         env:
           COMMIT_SHA: ${{ github.sha }}
         run: |
@@ -296,7 +392,7 @@ jobs:
         if: >-
           github.event_name == 'push' &&
           github.ref == 'refs/heads/develop' &&
-          env.CI_LEVEL != 'DOCS_ONLY'
+          needs.classify.outputs.backend_image == 'true'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: backend-development-image-${{ github.sha }}
@@ -305,12 +401,106 @@ jobs:
           compression-level: 0
           retention-days: 1
 
+      - name: Generate infrastructure image SBOMs
+        if: >-
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/develop' &&
+          (needs.classify.outputs.postgres_image == 'true' ||
+          needs.classify.outputs.sftpgo_image == 'true')
+        env:
+          PUBLISH_POSTGRES: ${{ needs.classify.outputs.postgres_image }}
+          PUBLISH_SFTPGO: ${{ needs.classify.outputs.sftpgo_image }}
+        run: |
+          mkdir --parents "${RUNNER_TEMP}/infrastructure-images"
+          if [[ "${PUBLISH_POSTGRES}" == "true" ]]; then
+            docker run --rm \
+              --volume /var/run/docker.sock:/var/run/docker.sock \
+              --volume "${RUNNER_TEMP}/infrastructure-images:/output" \
+              aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa \
+              image --db-repository ghcr.io/aquasecurity/trivy-db:2 \
+              --db-repository public.ecr.aws/aquasecurity/trivy-db:2 \
+              --format cyclonedx --output /output/postgres-pgvector.cdx.json \
+              --scanners vuln --no-progress jaxon-postgres-pgvector:ci
+          fi
+          if [[ "${PUBLISH_SFTPGO}" == "true" ]]; then
+            docker run --rm \
+              --volume /var/run/docker.sock:/var/run/docker.sock \
+              --volume "${RUNNER_TEMP}/infrastructure-images:/output" \
+              aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa \
+              image --db-repository ghcr.io/aquasecurity/trivy-db:2 \
+              --db-repository public.ecr.aws/aquasecurity/trivy-db:2 \
+              --format cyclonedx --output /output/sftpgo.cdx.json \
+              --scanners vuln --no-progress jaxon-sftpgo:ci
+          fi
+
+      - name: Preserve verified PostgreSQL pgvector bytes
+        if: >-
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/develop' &&
+          needs.classify.outputs.postgres_image == 'true'
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          created="$(git show --no-show-signature -s --format=%ct "${COMMIT_SHA}")"
+          created="$(date --utc --date="@${created}" '+%Y-%m-%dT%H:%M:%SZ')"
+          python3 scripts/infrastructure_image.py prepare \
+            --component postgres-pgvector \
+            --image jaxon-postgres-pgvector:ci \
+            --sbom "${RUNNER_TEMP}/infrastructure-images/postgres-pgvector.cdx.json" \
+            --output release-postgres-pgvector \
+            --commit-sha "${COMMIT_SHA}" \
+            --created "${created}"
+
+      - name: Upload verified PostgreSQL pgvector bytes
+        if: >-
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/develop' &&
+          needs.classify.outputs.postgres_image == 'true'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: postgres-pgvector-development-image-${{ github.sha }}
+          path: release-postgres-pgvector/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+      - name: Preserve verified SFTPGo bytes
+        if: >-
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/develop' &&
+          needs.classify.outputs.sftpgo_image == 'true'
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          created="$(git show --no-show-signature -s --format=%ct "${COMMIT_SHA}")"
+          created="$(date --utc --date="@${created}" '+%Y-%m-%dT%H:%M:%SZ')"
+          python3 scripts/infrastructure_image.py prepare \
+            --component sftpgo \
+            --image jaxon-sftpgo:ci \
+            --sbom "${RUNNER_TEMP}/infrastructure-images/sftpgo.cdx.json" \
+            --output release-sftpgo \
+            --commit-sha "${COMMIT_SHA}" \
+            --created "${created}"
+
+      - name: Upload verified SFTPGo bytes
+        if: >-
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/develop' &&
+          needs.classify.outputs.sftpgo_image == 'true'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: sftpgo-development-image-${{ github.sha }}
+          path: release-sftpgo/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
   publish-development:
-    name: Publish Development
+    name: Publish Backend Development
     if: >-
       github.event_name == 'push' &&
       github.ref == 'refs/heads/develop' &&
-      needs.classify.outputs.level != 'DOCS_ONLY'
+      needs.classify.outputs.backend_image == 'true'
     needs: [classify, backend-verification]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -441,3 +631,276 @@ jobs:
         run: |
           gh api /orgs/J-AXON-PLATFORM/packages/container/backend \
             --jq '"visibility=" + .visibility'
+
+  publish-postgres-development:
+    name: Publish PostgreSQL pgvector Development
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      needs.classify.outputs.postgres_image == 'true'
+    needs: [classify, backend-verification]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Check out the verified commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Restore verified PostgreSQL pgvector bytes
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: postgres-pgvector-development-image-${{ github.sha }}
+          path: release-postgres-pgvector
+
+      - name: Verify restored PostgreSQL pgvector bytes
+        run: >-
+          python3 scripts/infrastructure_image.py verify
+          --component postgres-pgvector
+          --directory release-postgres-pgvector
+          --commit-sha "${GITHUB_SHA}"
+
+      - name: Authenticate to GHCR
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
+
+      - name: Publish or verify exact PostgreSQL pgvector tag
+        id: publish
+        run: >-
+          python3 scripts/infrastructure_image.py publish
+          --component postgres-pgvector
+          --directory release-postgres-pgvector
+          --commit-sha "${GITHUB_SHA}"
+
+      - name: Verify PostgreSQL pgvector pulled by digest
+        env:
+          DIGEST_REF: ${{ steps.publish.outputs.digest-ref }}
+        run: ./scripts/verify-infrastructure-image.sh postgres-pgvector "${DIGEST_REF}"
+
+      - name: Scan PostgreSQL pgvector pulled by digest
+        env:
+          DIGEST_REF: ${{ steps.publish.outputs.digest-ref }}
+        run: >-
+          docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa
+          image --db-repository ghcr.io/aquasecurity/trivy-db:2
+          --db-repository public.ecr.aws/aquasecurity/trivy-db:2
+          --timeout 10m
+          --exit-code 1 --severity HIGH,CRITICAL --scanners vuln --no-progress
+          "${DIGEST_REF}"
+
+      - name: Install verified GitHub CLI
+        env:
+          GH_CLI_VERSION: "2.106.0"
+          GH_CLI_SHA256: "a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033"
+        run: |
+          archive="gh_${GH_CLI_VERSION}_linux_amd64.tar.gz"
+          archive_path="${RUNNER_TEMP}/${archive}"
+          curl --proto '=https' --tlsv1.2 --fail --location --silent --show-error \
+            "https://github.com/cli/cli/releases/download/v${GH_CLI_VERSION}/${archive}" \
+            --output "${archive_path}"
+          printf '%s  %s\n' "${GH_CLI_SHA256}" "${archive_path}" \
+            | sha256sum --check --strict
+          tar --extract --gzip --file "${archive_path}" --directory "${RUNNER_TEMP}"
+          printf '%s\n' "${RUNNER_TEMP}/gh_${GH_CLI_VERSION}_linux_amd64/bin" >> "${GITHUB_PATH}"
+
+      - name: Verify existing PostgreSQL pgvector attestations
+        if: steps.publish.outputs.existing == 'true'
+        env:
+          DIGEST_REF: ${{ steps.publish.outputs.digest-ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify "oci://${DIGEST_REF}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/backend-ci.yml" \
+            --source-digest "${GITHUB_SHA}"
+          gh attestation verify "oci://${DIGEST_REF}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/backend-ci.yml" \
+            --source-digest "${GITHUB_SHA}" \
+            --predicate-type https://cyclonedx.org/bom
+
+      - name: Attest PostgreSQL pgvector provenance
+        if: steps.publish.outputs.existing != 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.1.0
+        with:
+          subject-name: ghcr.io/j-axon-platform/postgres-pgvector
+          subject-digest: ${{ steps.publish.outputs.digest }}
+          push-to-registry: true
+
+      - name: Attest PostgreSQL pgvector SBOM
+        if: steps.publish.outputs.existing != 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.1.0
+        with:
+          subject-name: ghcr.io/j-axon-platform/postgres-pgvector
+          subject-digest: ${{ steps.publish.outputs.digest }}
+          sbom-path: release-postgres-pgvector/jaxon-postgres-pgvector-linux-amd64.cdx.json
+          push-to-registry: true
+
+      - name: Verify PostgreSQL pgvector attestations
+        if: steps.publish.outputs.existing != 'true'
+        env:
+          DIGEST_REF: ${{ steps.publish.outputs.digest-ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify "oci://${DIGEST_REF}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/backend-ci.yml" \
+            --source-digest "${GITHUB_SHA}"
+          gh attestation verify "oci://${DIGEST_REF}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/backend-ci.yml" \
+            --source-digest "${GITHUB_SHA}" \
+            --predicate-type https://cyclonedx.org/bom
+
+      - name: Record PostgreSQL pgvector package visibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          visibility="$(gh api /orgs/J-AXON-PLATFORM/packages/container/postgres-pgvector --jq .visibility)"
+          test "${visibility}" = "private"
+          printf 'visibility=%s\n' "${visibility}"
+
+  publish-sftpgo-development:
+    name: Publish SFTPGo Development
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      needs.classify.outputs.sftpgo_image == 'true'
+    needs: [classify, backend-verification]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Check out the verified commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Restore verified SFTPGo bytes
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: sftpgo-development-image-${{ github.sha }}
+          path: release-sftpgo
+
+      - name: Verify restored SFTPGo bytes
+        run: >-
+          python3 scripts/infrastructure_image.py verify
+          --component sftpgo
+          --directory release-sftpgo
+          --commit-sha "${GITHUB_SHA}"
+
+      - name: Authenticate to GHCR
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
+
+      - name: Publish or verify exact SFTPGo tag
+        id: publish
+        run: >-
+          python3 scripts/infrastructure_image.py publish
+          --component sftpgo
+          --directory release-sftpgo
+          --commit-sha "${GITHUB_SHA}"
+
+      - name: Verify SFTPGo pulled by digest
+        env:
+          DIGEST_REF: ${{ steps.publish.outputs.digest-ref }}
+        run: ./scripts/verify-infrastructure-image.sh sftpgo "${DIGEST_REF}"
+
+      - name: Scan SFTPGo pulled by digest
+        env:
+          DIGEST_REF: ${{ steps.publish.outputs.digest-ref }}
+        run: >-
+          docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa
+          image --db-repository ghcr.io/aquasecurity/trivy-db:2
+          --db-repository public.ecr.aws/aquasecurity/trivy-db:2
+          --exit-code 1 --severity HIGH,CRITICAL --scanners vuln --no-progress
+          "${DIGEST_REF}"
+
+      - name: Install verified GitHub CLI
+        env:
+          GH_CLI_VERSION: "2.106.0"
+          GH_CLI_SHA256: "a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033"
+        run: |
+          archive="gh_${GH_CLI_VERSION}_linux_amd64.tar.gz"
+          archive_path="${RUNNER_TEMP}/${archive}"
+          curl --proto '=https' --tlsv1.2 --fail --location --silent --show-error \
+            "https://github.com/cli/cli/releases/download/v${GH_CLI_VERSION}/${archive}" \
+            --output "${archive_path}"
+          printf '%s  %s\n' "${GH_CLI_SHA256}" "${archive_path}" \
+            | sha256sum --check --strict
+          tar --extract --gzip --file "${archive_path}" --directory "${RUNNER_TEMP}"
+          printf '%s\n' "${RUNNER_TEMP}/gh_${GH_CLI_VERSION}_linux_amd64/bin" >> "${GITHUB_PATH}"
+
+      - name: Verify existing SFTPGo attestations
+        if: steps.publish.outputs.existing == 'true'
+        env:
+          DIGEST_REF: ${{ steps.publish.outputs.digest-ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify "oci://${DIGEST_REF}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/backend-ci.yml" \
+            --source-digest "${GITHUB_SHA}"
+          gh attestation verify "oci://${DIGEST_REF}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/backend-ci.yml" \
+            --source-digest "${GITHUB_SHA}" \
+            --predicate-type https://cyclonedx.org/bom
+
+      - name: Attest SFTPGo provenance
+        if: steps.publish.outputs.existing != 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.1.0
+        with:
+          subject-name: ghcr.io/j-axon-platform/sftpgo
+          subject-digest: ${{ steps.publish.outputs.digest }}
+          push-to-registry: true
+
+      - name: Attest SFTPGo SBOM
+        if: steps.publish.outputs.existing != 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.1.0
+        with:
+          subject-name: ghcr.io/j-axon-platform/sftpgo
+          subject-digest: ${{ steps.publish.outputs.digest }}
+          sbom-path: release-sftpgo/jaxon-sftpgo-linux-amd64.cdx.json
+          push-to-registry: true
+
+      - name: Verify SFTPGo attestations
+        if: steps.publish.outputs.existing != 'true'
+        env:
+          DIGEST_REF: ${{ steps.publish.outputs.digest-ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify "oci://${DIGEST_REF}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/backend-ci.yml" \
+            --source-digest "${GITHUB_SHA}"
+          gh attestation verify "oci://${DIGEST_REF}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --signer-workflow "${GITHUB_REPOSITORY}/.github/workflows/backend-ci.yml" \
+            --source-digest "${GITHUB_SHA}" \
+            --predicate-type https://cyclonedx.org/bom
+
+      - name: Record SFTPGo package visibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          visibility="$(gh api /orgs/J-AXON-PLATFORM/packages/container/sftpgo --jq .visibility)"
+          test "${visibility}" = "private"
+          printf 'visibility=%s\n' "${visibility}"
