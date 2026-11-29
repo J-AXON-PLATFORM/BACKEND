@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## Packaging Linux x86_64 de Agent y Discovery Executor -- AC-JAXON-107, 2026-11-29
+
+`OLA7-PKG-001a` fija PyInstaller 6.22.3 sobre Python 3.14.8 y genera dos bundles `onedir` separados: Agent con Agent 1.0 y Discovery Executor con Discovery Job/Result 1.0. Los recursos se cargan mediante `importlib.resources`; manifests SHA-256 cerrados incluyen el inventario de archivos, modos y symlinks seguros, y la verificación inspecciona también el archivo Python congelado para rechazar módulos o contratos cruzados.
+
+`AUTOMATION-COLLECTOR#13`, squash `adf91d0433f48859ae3b9ae3a279efca39b987c6`, quedó verde en `46233490795`/`46233571193`, ambos en primer intento. El smoke ejecutó los dos programas fuera del repositorio, sin entorno editable, validó contratos empaquetados e inicialización Ed25519. La CI conserva sus gates y no publica artefactos.
+
+Otros SO/arquitecturas, publicación/promoción, Releases/Packages, firma, provenance, SBOM, instaladores, servicios, upgrade, nuevas capacidades y Production permanecen pendientes y no autorizados. `PRODUCTION_READY = NO`.
+
+---
+
 ## Cierre funcional de OLA 6 y readiness inicial de OLA 7 -- AC-JAXON-106, 2026-11-28
 
 `AC-JAXON-106` cierra funcionalmente OLA 6 con Audit, Reporting v1 y `OLA6-AUT-001a` ya verificados. n8n queda `DIFERIDO_CONDICIONAL`: `RF-AUT-006|007` y `HU-AUT-006` no se eliminan ni se marcan implementados, `DONE` o verificados; solo se reabren ante un workflow externo real con owner, efecto, contrato/sandbox, seguridad, límites y resultado E2E observable.
