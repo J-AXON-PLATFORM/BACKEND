@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## Publicación inmutable Development de bundles Python -- AC-JAXON-108, 2026-11-29
+
+`OLA7-SC-001a` publica desde push integrado a `develop` exactamente ocho assets deterministas para Agent y Discovery Executor Linux x86_64: dos archives, dos manifests, dos SBOM CycloneDX, `release-manifest.json` y `SHA256SUMS`. Los bytes se preparan una vez, se atestiguan mediante GitHub Artifact Attestations y se verifican por descarga, comparación, SHA-256, provenance, tag, commit e inmutabilidad.
+
+`AUTOMATION-COLLECTOR#14`, squash `50f6be1fe328d48bf3c5ba4121adcbce6e41533b`, tuvo PR verde `46273552084`; el post-merge `46273705752` falló antes de crear release por un `403` del token de integración al endpoint administrativo. El correctivo mínimo autorizado `#15`, squash `57af1e06e04a131a2f3eed95bbf1525099883c4b`, tuvo runs verdes `46274223800`/`46274349001`. La prerelease `automation-collector-dev-57af1e06e04a131a2f3eed95bbf1525099883c4b` está publicada con `immutable=true`, apunta al SHA exacto y contiene los ocho assets atestiguados.
+
+Packages/registries, release estable, promoción efectiva, QA/Production, otros SO/arquitecturas, instaladores, servicios y despliegues permanecen pendientes y no autorizados. `PRODUCTION_READY = NO`.
+
+---
+
 ## Packaging Linux x86_64 de Agent y Discovery Executor -- AC-JAXON-107, 2026-11-29
 
 `OLA7-PKG-001a` fija PyInstaller 6.22.3 sobre Python 3.14.8 y genera dos bundles `onedir` separados: Agent con Agent 1.0 y Discovery Executor con Discovery Job/Result 1.0. Los recursos se cargan mediante `importlib.resources`; manifests SHA-256 cerrados incluyen el inventario de archivos, modos y symlinks seguros, y la verificación inspecciona también el archivo Python congelado para rechazar módulos o contratos cruzados.
