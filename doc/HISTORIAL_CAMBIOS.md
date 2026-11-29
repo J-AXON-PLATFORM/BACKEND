@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## Imágenes runtime Development backend/frontend -- AC-JAXON-109, 2026-11-29
+
+`OLA7-SC-002a` publica exclusivamente las imágenes `linux/amd64` `ghcr.io/j-axon-platform/backend` y `ghcr.io/j-axon-platform/frontend` desde sus squashes integrados en `develop`. Cada imagen se construye una vez, conserva sus bytes entre jobs mediante artifact interno de un día, se identifica oficialmente por digest, expone el tag técnico `dev-<SHA_COMPLETO>` y porta labels OCI cerradas.
+
+`BACKEND#78`, squash `606271d6b63eb89a4d7ca5048646d6d19fd121cf`, quedó verde en `46284566039`/`46287068485` y publicó `backend@sha256:7bd471a71bbc3ed636e940de678b80facc9df44dde7b985ab02d86be2f21c932`. `FRONTEND#38`, squash `dc069e9189fdefc49f7b331bbe25749c0616a3e7`, quedó verde en `46290430950`/`46290784817` y publicó `frontend@sha256:7e8a139895294bf67384a5c7a7195aacaa5df74eb489087a7deb3dce01dfdaa8`. Ambas fueron descargadas por digest, ejecutadas no-root/read-only, escaneadas sin HIGH/CRITICAL y verificadas con provenance y SBOM CycloneDX. Los dos Packages GHCR tienen visibilidad real `private`.
+
+No se publicaron fixtures, stages, caches, dumps, artefactos Maven, `latest`, QA/Production, environments, deployments, Releases o tags Git. No se cambió visibilidad o retención de Packages. `PRODUCTION_READY = NO`.
+
+---
+
 ## Publicación inmutable Development de bundles Python -- AC-JAXON-108, 2026-11-29
 
 `OLA7-SC-001a` publica desde push integrado a `develop` exactamente ocho assets deterministas para Agent y Discovery Executor Linux x86_64: dos archives, dos manifests, dos SBOM CycloneDX, `release-manifest.json` y `SHA256SUMS`. Los bytes se preparan una vez, se atestiguan mediante GitHub Artifact Attestations y se verifican por descarga, comparación, SHA-256, provenance, tag, commit e inmutabilidad.

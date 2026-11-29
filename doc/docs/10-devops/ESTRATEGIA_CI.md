@@ -16,7 +16,7 @@
 - PRs no reciben secretos productivos. Cancelar runs obsoletos del mismo PR cuando no sean deployments/releases.
 <!-- JAXON-CKP003:END -->
 
-## Estado implementado en backend -- TEC-PLT-003a, TEC-QLT-003a, TEC-QLT-004a, AC-JAXON-059, observabilidad, backup/restore y supply-chain base
+## Estado implementado en backend -- baseline, hardening y OLA7-SC-002a
 
 El workflow `.github/workflows/backend-ci.yml`, denominado `Backend CI`, implementa la línea base ejecutable actual del backend:
 
@@ -29,18 +29,20 @@ El workflow `.github/workflows/backend-ci.yml`, denominado `Backend CI`, impleme
 - build multi-stage del backend, smoke no-root/read-only con PostgreSQL real y scan Trivy bloqueante HIGH/CRITICAL;
 - validación declarativa de `compose.yaml` y smoke Compose aislado con PostgreSQL predeterminado y backend opcional, reutilizando las imágenes construidas por los gates anteriores;
 - gate `scripts/verify-postgresql-backup-restore.sh` con dos PostgreSQL efímeros, dump lógico custom, manifest SHA-256, restore transaccional, datos sintéticos y casos negativos;
-- permisos read-only mínimos `contents: read`, `actions: read` y `pull-requests: read`, sin secretos, despliegues, publicación de artefactos ni escritura en el repositorio;
+- permisos read-only mínimos en clasificación/verificación; el job dependiente `Publish Development` obtiene solo `contents: read`, `packages: write`, `id-token: write`, `attestations: write` y `artifact-metadata: write`, sin secretos o despliegues;
 - `actions/checkout` y `actions/setup-java` fijadas por SHA completo, con credenciales persistentes deshabilitadas;
 - concurrencia por workflow y rama o Pull Request, con cancelación de ejecuciones obsoletas.
 - checkout de historial completo y Gitleaks 8.30.1 bloqueante, verificado mediante SHA-256 y ejecutado con redacción total antes de compilar.
 
 La ampliación histórica de contenedores se integró mediante `BACKEND#5`, squash `90c550714b861beb7d6388cf571744efcda4af8d`, con runs verdes `37879426717` y `37879749721`. AC-JAXON-059 añade al mismo job pruebas contractuales Maven y `oasdiff` 1.33.0 verificado por SHA-256. `OLA2-SFTP-001a` añade al job existente el build/verificación de la fixture SFTPGo Local/Test y libera después su caché de construcción para preservar espacio sin eliminar gates. `OLA2-SNP-001a` amplía la prueba existente contra SFTPGo real para perfil, upgrade, límite 5 MiB, ACLs, transferencia atómica e aislamiento, sin cambiar el workflow. Aunque los repositorios son públicos por decisión confirmada el 2026-11-28, los rulesets y branch protection continúan ausentes y requieren un alcance GitHub independiente.
 
-`TEC-QLT-004a` amplía el mismo job `Backend verification`; no crea otro workflow ni elimina gates. El verificador Compose usa proyecto, puertos y volumen efímeros propios, y su cleanup no alcanza el volumen persistente de un entorno Local. La publicación de imágenes, artefactos y despliegues permanece fuera de alcance.
+`TEC-QLT-004a` amplía el mismo job `Backend verification`; no crea otro workflow ni elimina gates. El verificador Compose usa proyecto, puertos y volumen efímeros propios, y su cleanup no alcanza el volumen persistente de un entorno Local.
 
 `TEC-OPS-002a`, `TEC-OPS-003a` y `TEC-OPS-004a` quedan cubiertas funcionalmente por `clean verify`, por lo que no requieren otro workflow ni nuevos pasos. Los smokes de contenedor/Compose existentes verifican que el runtime arranca sin collector, y las imágenes continúan sometidas a Trivy HIGH/CRITICAL bloqueante.
 
 `TEC-OPS-005a` y `TEC-OPS-006a` amplían el mismo job después de construir las imágenes locales. El harness usa red, contenedores, tmpfs y directorio temporal propios, no accede al volumen Local persistente, no recibe secretos reales y elimina sus recursos mediante ownership explícito. Los dumps no se cargan como artifacts ni se conservan tras el run. Se prueban alteraciones de backup/manifest, formato o permisos inválidos, sobrescritura, destino no vacío y rollback ante fallo de `pg_restore`. Este gate no valida DR, cifrado, retención, RPO o RTO Production.
+
+`OLA7-SC-002a` conserva esos gates y añade publicación únicamente tras push no `DOCS_ONLY` a `develop`. `Backend verification` construye una vez `Dockerfile` para `linux/amd64`, valida labels OCI, no-root/read-only, smoke y Trivy, genera SBOM CycloneDX y transfiere archive, SBOM, manifest y hashes mediante artifact interno de un día. `Publish Development` verifica de nuevo el inventario y los bytes, publica solo `ghcr.io/j-axon-platform/backend:dev-<SHA_COMPLETO>`, descarga por digest, repite smoke/scan y crea/verifica provenance y SBOM attestations. `BACKEND#78`, squash `606271d6b63eb89a4d7ca5048646d6d19fd121cf`, quedó verde en `46284566039`/`46287068485`; el digest oficial es `sha256:7bd471a71bbc3ed636e940de678b80facc9df44dde7b985ab02d86be2f21c932`, las attestations son `73740823`/`73740845` y el Package es `private`. No se publican fixtures PostgreSQL/pgvector, SFTPGo, stages, caches, dumps o Maven.
 
 ## Caracterización backend -- TEC-QLT-005a
 
@@ -132,7 +134,7 @@ El primer run de PR `39865316279` falló en 60 segundos porque confirmó que el 
 
 El segundo run `39866621799` ejecutó pruebas upstream y `govulncheck` y completó la exportación `mode=max`, pero salió antes del build runtime al confirmar la caché, tras 18 min 31 s; tampoco se relanzó. La corrección limita la exportación a `mode=min`, libera el estado interno del builder antes de confirmar la copia externa y añade diagnósticos explícitos de layout. El tercer run `39872945593` completó de nuevo pruebas upstream, `govulncheck` y la exportación, pero el inventario rechazó el archivo transitorio superior `cache.lock` que BuildKit dejó en el directorio exportado; tampoco se relanzó. La corrección elimina exclusivamente ese lock después de terminar con el builder y antes de inventariar, sin admitir otros archivos adicionales.
 
-## Estado implementado en frontend -- TEC-QLT-001a y TEC-QLT-003a
+## Estado implementado en frontend -- baseline, contenedor y OLA7-SC-002a
 
 El workflow `.github/workflows/frontend-ci.yml`, denominado `Frontend CI`, implementa la línea base ejecutable actual del frontend:
 
@@ -141,16 +143,18 @@ El workflow `.github/workflows/frontend-ci.yml`, denominado `Frontend CI`, imple
 - Node.js 24.21.0 y npm 11.19.0 desde `.nvmrc`, con caché npm ligada a `package-lock.json`;
 - pasos separados para `npm ci`, lint, typecheck, Vitest/RTL, Next.js build, auditoría de producción y auditoría completa;
 - build standalone, smoke no-root/read-only que confirma ausencia de gestores JavaScript y scan Trivy bloqueante HIGH/CRITICAL;
-- `NEXT_TELEMETRY_DISABLED=1`, permisos read-only `contents: read`, `actions: read` y `pull-requests: read`, sin secretos, artefactos, publicación o despliegue;
+- `NEXT_TELEMETRY_DISABLED=1`, permisos read-only en clasificación/verificación y permisos mínimos de Package/attestation solo en `Publish Development`, sin secretos o despliegue;
 - `actions/checkout@v7.0.1` y `actions/setup-node@v7.0.0` fijadas por SHA completo, con credenciales persistentes deshabilitadas;
 - concurrencia por workflow y rama o Pull Request, con cancelación de ejecuciones obsoletas.
 - checkout de historial completo y el mismo gate Gitleaks bloqueante, sin modificar las auditorías npm ni su excepción cerrada.
 
 La activación fue integrada mediante el Pull Request frontend `#1`, squash `0a34d6dadacc95351544996235faf6bcb0b21b65`. El run de PR `37849248403` y el run post-merge sobre `develop` `37849379045` finalizaron correctamente.
 
-La ampliación de contenedor se integró mediante `FRONTEND#2`, squash `94d8ce2e8dd3309b7683f09041785c000f6fe21d`; los runs `37879426584` de PR y `37880065517` post-merge finalizaron correctamente. Las imágenes permanecieron locales a CI y no fueron publicadas.
+La ampliación de contenedor se integró mediante `FRONTEND#2`, squash `94d8ce2e8dd3309b7683f09041785c000f6fe21d`; los runs `37879426584` de PR y `37880065517` post-merge finalizaron correctamente. En ese corte las imágenes permanecieron locales a CI.
 
 Las auditorías de producción y completa son bloqueantes y están limpias. Durante `FRONTEND#21`, el feed incorporó tres advisories para `undici@8.11.2` y uno para `zod@4.6.5`, ambos transitivos exclusivamente de desarrollo; una excepción correctiva autorizada actualizó solo sus entradas existentes de lockfile a `8.12.2` y `4.6.6`. `scripts/verify-npm-audit.mjs` permanece fail-closed ante cualquier hallazgo no reconocido. ESLint 9.39.5 permanece como riesgo EOL temporal porque la combinación aprobada con ESLint 10.12.0 falló de forma ejecutable y debe revisarse cuando la cadena oficial publique compatibilidad.
+
+`OLA7-SC-002a` añade el mismo patrón build-once solo tras push no `DOCS_ONLY` a `develop`: `Frontend verification` construye exclusivamente `Dockerfile` para `linux/amd64`, preserva standalone, no-root/read-only y ausencia de gestores adicionales, genera SBOM CycloneDX y transfiere bytes/inventario mediante artifact interno de un día. `Publish Development` publica solo `ghcr.io/j-axon-platform/frontend:dev-<SHA_COMPLETO>`, descarga por digest, repite smoke/Trivy y crea/verifica provenance y SBOM attestations. `FRONTEND#38`, squash `dc069e9189fdefc49f7b331bbe25749c0616a3e7`, quedó verde en `46290430950`/`46290784817`; el digest oficial es `sha256:7e8a139895294bf67384a5c7a7195aacaa5df74eb489087a7deb3dce01dfdaa8`, las attestations son `73743530`/`73743545` y el Package es `private`. No incorpora QA/Production, configuración de entorno, stages, caches, `latest` o despliegue.
 
 ## Estado implementado en automation-collector -- TEC-QLT-002a, OLA7-PKG-001a y OLA7-SC-001a
 
