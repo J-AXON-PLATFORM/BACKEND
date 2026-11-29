@@ -778,6 +778,16 @@ LUIS decide además conservar públicos los tres repositorios oficiales. GitHub 
 
 Se autoriza exclusivamente este cierre documental en `backend/doc/`, una rama documental, un único push tras validación local, un único Pull Request `BACKEND` `DOCS_ONLY`, squash con CI verde, verificación post-merge, eliminación de rama y reporte final externo único. Código, contratos ejecutables, migraciones, dependencias, lockfiles, workflows, otros repositorios, Issues, Projects, rulesets, branch protection, Secret Scanning, Packages, releases, artefactos, imágenes, infraestructura y despliegues permanecen fuera.
 
+## AC-JAXON-107 -- Packaging PyInstaller Linux x86_64 de Agent y Discovery Executor
+
+LUIS autoriza expresamente `OLA7-PKG-001a` solo en `automation-collector`: PyInstaller 6.22.x con patch exacto fijado y auditado sobre Python 3.14.8, dos bundles Linux x86_64 `onedir` separados para `jaxon-agent` y `jaxon-discovery-executor`, entrypoints e identidades independientes y recursos cargados mediante `importlib.resources`. Agent incluye únicamente Agent 1.0; Discovery Executor incluye únicamente Discovery Job/Result 1.0. Los contratos históricos permanecen byte a byte.
+
+Cada salida efímera tiene manifest externo cerrado con plataforma, arquitectura, formato, runtime, entrypoint, contrato, inventario y SHA-256. La verificación rechaza campos, rutas, archivos, modos, symlinks o recursos cruzados no aprobados e inspecciona el archivo Python congelado para impedir que un programa incluya el módulo del otro. El smoke copia los bundles fuera del repositorio, elimina el entorno Python editable, carga y valida los contratos empaquetados y ejecuta identidad e inicialización Ed25519 separadas.
+
+La dependencia exacta elegida es PyInstaller 6.22.3, compatible oficialmente con Python 3.14 y sin vulnerabilidades conocidas en `pip-audit`/OSV al ejecutar el corte. `AUTOMATION-COLLECTOR#13` quedó integrado mediante squash `adf91d0433f48859ae3b9ae3a279efca39b987c6`; los runs `46233490795` de PR y `46233571193` post-merge finalizaron verdes en el primer intento. El workflow existente conserva todos sus gates y añade build, verificación y smoke efímeros; no usa `upload-artifact` ni publica, instala o despliega las salidas. La rama remota fue eliminada.
+
+La autorización no cubre otros sistemas operativos o arquitecturas, publicación/retención, Releases, Packages, registries, tags, firma, provenance, SBOM, instaladores, daemon/servicio, upgrade/self-update, nuevas capacidades, polling/retries/spool, contratos, OpenAPI, migraciones, backend/frontend funcional, Docker/SFTPGo Production o despliegues. Se autoriza después solo `docs/ola7-pkg-001a-closure`, un push y un Pull Request `BACKEND` `DOCS_ONLY`, squash con CI verde, verificación post-merge, eliminación de rama y reporte final externo único. `PRODUCTION_READY = NO`.
+
 ## Referencias
 
 - [Proyecto Maestro](../../PROYECTO_MAESTRO.md)

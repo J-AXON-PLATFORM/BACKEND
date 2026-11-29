@@ -46,7 +46,7 @@ Si la respuesta es no, no cargarlo.
 
 ## Instancia J-AXON -- ruta inmediata CKP-JAXON-005
 
-Estado: baseline `DESIGN_READY`; Lotes 30--54 y AC-JAXON-059..106 aprobados; OLA 6 está funcionalmente cerrada, n8n permanece `DIFERIDO_CONDICIONAL` y `SPIKE-OLA7-READINESS-001` está completado solo como análisis. `OLA7-PKG-001a` es una propuesta sin autorización; `PRODUCTION_READY = NO`.
+Estado: baseline `DESIGN_READY`; Lotes 30--54 y AC-JAXON-059..107 aprobados; OLA 6 está funcionalmente cerrada, n8n permanece `DIFERIDO_CONDICIONAL` y `OLA7-PKG-001a` está integrado y verificado para Linux x86_64. `PRODUCTION_READY = NO`.
 
 Estado remoto histórico verificado el 2026-10-07: la organización oficial nueva `J-AXON-PLATFORM` contiene los repositorios privados `BACKEND`, `FRONTEND` y `AUTOMATION-COLLECTOR`, correspondientes a los nombres lógicos canónicos `backend`, `frontend` y `automation-collector`; `backend` fue inicializado y publicado mediante `TEC-GIT-001C`.
 
@@ -58,7 +58,7 @@ Estado frontend verificado el 2026-10-08: `FRONTEND` fue publicado con `main` y 
 
 Estado Python verificado el 2026-10-08: `AUTOMATION-COLLECTOR` fue publicado con `main` y `develop`; contiene una fundación Python 3.14.8/uv 0.12.24 con Agent y Discovery Executor separados, sin SFTP o discovery funcional. `Python CI` fue integrado en `develop` mediante el Pull Request `#1` y squash `a040c5fba34fae22903088b82191e8355deaab26`; los runs de PR `37852626079` y post-merge `37852683236` quedaron verdes, incluida la auditoría sin vulnerabilidades conocidas. No se crearon Issues, Projects, rulesets, tags, releases, Packages, artefactos publicados o despliegues.
 
-Los bloques técnicos de OLA 0 fueron completados. Identity, Inventory, Agent/Collector autorizado, Support hasta lifecycle terminal, Discovery hasta creación de activo desde dispositivo, AI hasta deshabilitación de fuentes, Auditoría hasta AI 2.0, Reporting v1 y la primera regla Automation/notificación in-app sobre OpenAPI 8.5 están integrados. OLA 6 está funcionalmente cerrada; n8n no está implementado y queda `DIFERIDO_CONDICIONAL`. OLA 7 requiere nueva autorización expresa y debe empezar, si se aprueba, por delimitar `OLA7-PKG-001a` con plataforma, bundle, supply chain y pruebas exactas.
+Los bloques técnicos de OLA 0 fueron completados. Identity, Inventory, Agent/Collector autorizado, Support hasta lifecycle terminal, Discovery hasta creación de activo desde dispositivo, AI hasta deshabilitación de fuentes, Auditoría hasta AI 2.0, Reporting v1 y la primera regla Automation/notificación in-app sobre OpenAPI 8.5 están integrados. OLA 6 está funcionalmente cerrada; n8n no está implementado y queda `DIFERIDO_CONDICIONAL`. OLA 7 completó `OLA7-PKG-001a`; publicación/promoción y cualquier bloque posterior requieren nueva delimitación y autorización expresa.
 
 - `docs/12-agil/GESTION_BACKLOG.md`, `docs/12-agil/GUIAS_TAREAS.md` y `docs/12-agil/FLUJO_KANBAN.md`;
 - los documentos específicos de plataforma, arquitectura, contratos, datos, seguridad y pruebas capaces de delimitar el incremento;
@@ -66,6 +66,6 @@ Los bloques técnicos de OLA 0 fueron completados. Identity, Inventory, Agent/Co
 
 LUIS autorizó un flujo de continuación incremental: después de verificar cada tarea, el coordinador determina el siguiente incremento pequeño y prepara un alcance concreto. No interpretar ese flujo, `DESIGN_READY` ni `TEC-PLT-001a` como permiso ilimitado para implementar toda OLA 0. Crear o modificar repositorios, ramas, Issues, Projects, workflows, GitHub, código, despliegues o infraestructura Production fuera de un alcance concreto requiere autorización expresa de LUIS.
 
-Para cambios backend/frontend, los workflows clasifican `DOCS_ONLY|APPLICATION|PLATFORM_FULL` con fallback cerrado; el nivel completo conserva todos los gates históricos. El cierre funcional de `OLA6-AUT-001a` clasificó `APPLICATION` en `BACKEND#73` y `FRONTEND#37`; este cierre canónico debe clasificar `DOCS_ONLY`. `automation-collector` permanece intacto. Aunque los repositorios son públicos, rulesets y branch protection siguen ausentes; PR y checks verdes se aplican como disciplina operativa, no como bloqueo técnico de GitHub.
+Para cambios backend/frontend, los workflows clasifican `DOCS_ONLY|APPLICATION|PLATFORM_FULL` con fallback cerrado; el nivel completo conserva todos los gates históricos. Este cierre canónico debe clasificar `DOCS_ONLY`. `automation-collector` permanece en el squash verificado `adf91d0433f48859ae3b9ae3a279efca39b987c6`. Aunque los repositorios son públicos, rulesets y branch protection siguen ausentes; PR y checks verdes se aplican como disciplina operativa, no como bloqueo técnico de GitHub.
 
 Para trabajo remoto, cualquier cambio adicional en los tres repositorios debe analizarse y delimitarse en una tarea independiente, solicitando antes autorización expresa de LUIS. Las autorizaciones consumidas no cubren backlog, nuevas CI, reglas de protección, releases ni despliegue.

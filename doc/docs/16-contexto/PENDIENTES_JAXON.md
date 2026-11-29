@@ -84,7 +84,9 @@ Su cierre documental quedó integrado mediante `BACKEND#62`, squash `ad65931b731
 
 `OLA6-AUT-001a` está implementado, integrado y verificado bajo `AC-JAXON-105`. `BACKEND#73`, squash `fba8cd5747015424a8bfeb66a4f09afb3caba0c7`, tuvo runs verdes `46107806758`/`46108784813`; `FRONTEND#37`, squash `829534145329c9f93fb32d14b7c35012e30e0a63`, tuvo runs verdes `46111702406`/`46111890677`. Los cuatro clasificaron `APPLICATION`, finalizaron en `run_attempt=1` y las ramas funcionales fueron eliminadas. El corte se limita a una regla interna, notificación in-app propia, Audit terminal y OpenAPI 8.5; n8n, SSE, polling, reproceso, otros canales y Production siguen pendientes y no autorizados.
 
-`AC-JAXON-106` cierra funcionalmente OLA 6 sin n8n. `RF-AUT-006|007` y `HU-AUT-006` quedan `DIFERIDO_CONDICIONAL`, no implementados, cancelados, `DONE` ni verificados. `SPIKE-OLA7-READINESS-001` queda completado como análisis y propone `OLA7-PKG-001a` —packaging Linux x86_64 `onedir` de Agent y Discovery Executor— como primer bloque pequeño, todavía no aprobado ni autorizado.
+`AC-JAXON-106` cierra funcionalmente OLA 6 sin n8n. `RF-AUT-006|007` y `HU-AUT-006` quedan `DIFERIDO_CONDICIONAL`, no implementados, cancelados, `DONE` ni verificados. `SPIKE-OLA7-READINESS-001` quedó completado como análisis y propuso `OLA7-PKG-001a`; el bloque fue autorizado después por `AC-JAXON-107`, integrado y verificado.
+
+`OLA7-PKG-001a` está implementado, integrado y verificado exclusivamente en `automation-collector`. `AUTOMATION-COLLECTOR#13`, squash `adf91d0433f48859ae3b9ae3a279efca39b987c6`, tuvo runs verdes `46233490795`/`46233571193`, ambos en primer intento. PyInstaller 6.22.3 genera bundles Linux x86_64 `onedir` separados, con contratos segregados, manifests SHA-256 cerrados, pruebas negativas y smoke externo sin entorno editable. La rama remota fue eliminada y no se publicaron artefactos.
 
 `SPIKE-AUDIT-001` quedó registrado como análisis previo adoptado por `AC-JAXON-092`.
 
@@ -107,7 +109,7 @@ Su cierre documental quedó integrado mediante `BACKEND#62`, squash `ad65931b731
 - owner operativo nominal por instalación y ventana real de soporte;
 - política/infra final de deployment según la instalación.
 - rulesets/branch protection y Secret Scanning/Push Protection para los repositorios públicos, sujetos a autorización GitHub independiente;
-- packaging PyInstaller, publicación inmutable, SBOM/provenance/firma decidida y promoción por digest;
+- packaging PyInstaller para otros SO/arquitecturas, publicación inmutable, SBOM/provenance/firma decidida y promoción por digest; Linux x86_64 `onedir` ya está verificado sin publicación;
 - QA estable, instalación/upgrade/rollback, observabilidad centralizada y runbooks;
 - base backup+WAL/PITR, backup documental, cifrado y restore integral representativo.
 - matriz cerrada de `JAXON_*|PG*|NEXT_PUBLIC_*` por entorno/owner/secreto/default y verificación por owner de políticas Actions; runners estándar públicos no consumen cómputo incluido, pero storage, Packages, caché excedente y larger runners conservan límites/coste.
@@ -133,16 +135,16 @@ Su cierre documental quedó integrado mediante `BACKEND#62`, squash `ad65931b731
 
 Estas capacidades requieren implementación o cambio de alcance explícito antes de declarar completo todo el catálogo v1. n8n es `DIFERIDO_CONDICIONAL` y no bloquea el cierre funcional actual de OLA 6.
 
-## Secuencia recomendada de OLA 7 -- no autorizada
+## Secuencia recomendada de OLA 7
 
-1. `OLA7-PKG-001a` propuesto: PyInstaller `onedir` Linux x86_64 para ambos programas Python, contratos incluidos, manifiesto/checksums y smoke desde bundle.
+1. `OLA7-PKG-001a` completado: PyInstaller `onedir` Linux x86_64 para ambos programas Python, contratos incluidos, manifests/checksums y smoke desde bundle.
 2. Publicación/promoción inmutable y supply chain de artefactos.
 3. QA y despliegue seguro con instalación/upgrade/rollback.
 4. Protección de datos, WAL/PITR y DR.
 5. Observabilidad, alertas y runbooks.
 6. Evidencia de seguridad, resiliencia, capacidad, soak y RTO/RPO.
 
-El primer bloque no incluye publicación, firma, daemon/servicio, nuevas capacidades, otros sistemas operativos o Production.
+El primer bloque no incluyó publicación, firma, daemon/servicio, nuevas capacidades, otros sistemas operativos o Production. Los bloques 2--6 no están autorizados.
 
 ## Producto/organización todavía abierto
 
@@ -169,16 +171,16 @@ El primer bloque no incluye publicación, firma, daemon/servicio, nuevas capacid
 - Estado remoto de health/contenedores verificado el 2026-10-08: `BACKEND#5`, squash `90c550714b861beb7d6388cf571744efcda4af8d`, tuvo runs verdes `37879426717` y `37879749721`; `FRONTEND#2`, squash `94d8ce2e8dd3309b7683f09041785c000f6fe21d`, tuvo runs verdes `37879426584` y `37880065517`. Backend valida health/probes, fixture PostgreSQL/pgvector, build/smoke y scans; frontend valida standalone, runtime sin gestores JavaScript, smoke y scan. No se publicaron imágenes, Packages ni artefactos.
 - Estado Compose Local verificado el 2026-10-09: `compose.yaml`, `.env.example` y `scripts/verify-compose.sh` implementan PostgreSQL/pgvector predeterminado y backend opcional, puertos loopback, volumen/red dedicados, configuración ficticia y smoke aislado. `Backend CI` conserva sus gates y añade validación/smoke Compose sin publicación ni despliegue.
 - Riesgo temporal frontend: la auditoría npm de producción está limpia; la auditoría completa acepta solo `GHSA-g3hv-75wg-m249` / `CVE-2026-118764` en `minimatch`, transitiva de desarrollo, hasta versión oficial corregida compatible. ESLint 9.39.5 sigue EOL y debe migrarse cuando la cadena oficial sea compatible con ESLint 10.
-- OpenAPI 8.5 es el contrato web actual; OpenAPI 1.0--8.4, Discovery Job/Result 1.0 y Agent 1.0 permanecen históricos e inmutables. PDF/XLSX, BI/report builder, exports programados/asíncronos, warehouse/proyecciones, otras mutaciones de activos, gestión posterior de usuarios, MFA/SSO, reasignación/adjuntos/búsqueda/SSE de Support, generación RAG/chat, reactivación/purga/reindexación de fuentes, otros triggers/reglas/acciones/canales Automation, otros tipos de tarea, spool general, retries y PyInstaller siguen pendientes. n8n permanece específicamente `DIFERIDO_CONDICIONAL`.
+- OpenAPI 8.5 es el contrato web actual; OpenAPI 1.0--8.4, Discovery Job/Result 1.0 y Agent 1.0 permanecen históricos e inmutables. PDF/XLSX, BI/report builder, exports programados/asíncronos, warehouse/proyecciones, otras mutaciones de activos, gestión posterior de usuarios, MFA/SSO, reasignación/adjuntos/búsqueda/SSE de Support, generación RAG/chat, reactivación/purga/reindexación de fuentes, otros triggers/reglas/acciones/canales Automation, otros tipos de tarea, spool general, retries y packaging para otros SO/arquitecturas siguen pendientes. n8n permanece específicamente `DIFERIDO_CONDICIONAL`.
 - La observabilidad base backend produce logs JSON con correlación, métricas Prometheus y trazas W3C/OpenTelemetry opcionales. Continúan pendientes la infraestructura centralizada, dashboards, alertas, validación operativa de SLI/SLO y una estrategia que pueda aproximar la aspiración de conservar trazas de error sin prometerla mediante head sampling.
 - La reconciliación Collector genera un `correlationId` UUIDv4 explícito por candidato, lo instala de forma acotada en MDC y lo transporta al aviso SSE posterior al commit; no reutiliza contexto servlet ni asume propagación implícita entre hilos.
 - La baseline de `TEC-OPS-005a`/`TEC-OPS-006a` crea dumps custom y manifests verificables, restaura únicamente sobre un destino vacío y separado, y prueba escenarios positivos/negativos en recursos efímeros. Backup/DR Production continúa pendiente.
 - La baseline supply-chain final de OLA 0 usa `develop` como default branch sin cambiar el rol productivo de `main`; habilita Dependency Graph, Dependabot alerts y security updates agrupados; deshabilita version updates ordinarios; y añade Gitleaks bloqueante con historial completo y redacción a los tres jobs existentes. No habilita auto-merge, Secret Protection, CodeQL, SBOM, firma o publicación.
 - `TEC-QLT-006a` cerró `BACKEND#41` y no requiere acción remota adicional. La corrección documental retrospectiva queda incluida en el alcance backend de `OLA3-SUP-005a`.
-- Las autorizaciones de los bloques backend, frontend, `automation-collector`, health/contenedores, Compose Local, observabilidad, backup/restore lógico, Reporting v1 y `OLA6-AUT-001a` fueron consumidas. `AC-JAXON-106` cubre únicamente este cierre documental y spike. No operar Issues/Projects, crear workflows, rulesets, branch protection, Secret Scanning, tags, releases, imágenes o artefactos publicados, ni desplegar sin autorización expresa de LUIS.
+- Las autorizaciones de los bloques backend, frontend, `automation-collector`, health/contenedores, Compose Local, observabilidad, backup/restore lógico, Reporting v1, `OLA6-AUT-001a` y el incremento técnico de `OLA7-PKG-001a` fueron consumidas. `AC-JAXON-107` cubre ahora únicamente este cierre documental. No operar Issues/Projects, crear workflows, rulesets, branch protection, Secret Scanning, tags, releases, imágenes o artefactos publicados, ni desplegar sin autorización expresa de LUIS.
 - No asumir autorización general para nuevas tareas de implementación a partir de los incrementos ya verificados; cada incremento requiere alcance concreto.
-- Siguiente paso remoto pendiente: validar, integrar y verificar el único Pull Request backend `DOCS_ONLY` de `AC-JAXON-106`; comprobar presupuesto Actions antes del único push. El código funcional de los tres repositorios permanece intacto.
-- Próxima acción posterior: emitir el reporte final autorizado únicamente tras post-merge, eliminación de rama y limpieza de los tres repositorios. `OLA7-PKG-001a` permanece propuesta sin autorización.
+- Siguiente paso remoto pendiente: validar, integrar y verificar el único Pull Request backend `DOCS_ONLY` de cierre de `AC-JAXON-107`; comprobar presupuesto Actions antes del único push. El código funcional de backend y frontend permanece intacto.
+- Próxima acción posterior: emitir el reporte final autorizado únicamente tras post-merge, eliminación de rama y limpieza de los tres repositorios. No existe autorización para el siguiente incremento.
 - La primera vertical E2E ya fue alcanzada mediante incrementos autorizados; la continuación mantiene el mismo enfoque incremental y no implementa “todo J-AXON de una vez”.
 
 ## Reglas de continuidad

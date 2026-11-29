@@ -3,8 +3,8 @@
 > **Clasificación:** OBLIGATORIO  
 > **Versión del framework:** 1.0.0  
 > **Proyecto:** J-AXON  
-> **Revisión de continuidad:** CKP-JAXON-005 | cierre funcional OLA 6 y `SPIKE-OLA7-READINESS-001`, 2026-11-28
-> **Estado documental:** baseline v1 `DESIGN_READY`; OLA 6 funcionalmente cerrada; n8n `DIFERIDO_CONDICIONAL`; readiness inicial de OLA 7 analizado sin implementación autorizada; `PRODUCTION_READY = NO`.
+> **Revisión de continuidad:** CKP-JAXON-005 | cierre verificado de `OLA7-PKG-001a`, 2026-11-29
+> **Estado documental:** baseline v1 `DESIGN_READY`; OLA 6 funcionalmente cerrada; n8n `DIFERIDO_CONDICIONAL`; packaging Linux x86_64 inicial de OLA 7 integrado y verificado; `PRODUCTION_READY = NO`.
 > **Regla:** Los acuerdos aprobados son diseño/forma de trabajo, no evidencia de implementación. Los campos que siguen `POR_DECIDIR` no deben inventarse.
 
 Para continuidad leer, en este orden: [REGISTRO_ACUERDOS_JAXON.md](docs/00-gobierno/REGISTRO_ACUERDOS_JAXON.md), [TRABAJO_ACTUAL.md](docs/16-contexto/TRABAJO_ACTUAL.md), este `PROYECTO_MAESTRO.md` y [PENDIENTES_JAXON.md](docs/16-contexto/PENDIENTES_JAXON.md). El checkpoint conversacional se distribuye aparte del framework como `CHECKPOINT_JAXON_CKP_005.md`.
@@ -22,9 +22,9 @@ Para continuidad leer, en este orden: [REGISTRO_ACUERDOS_JAXON.md](docs/00-gobie
 - Ubicación de documentación general: `backend/doc/`.
 - Perfil documental: `ESTANDAR`.
 - Responsable de aprobar decisiones significativas: usuario promotor de J-AXON; identidad formal `POR_DECIDIR`.
-- Fecha de última revisión de continuidad: 2026-11-28.
+- Fecha de última revisión de continuidad: 2026-11-29.
 - Refinamiento aprobado hasta: **Lote 54**. Lotes 49--54 consolidan Support, Inventory, Collector tasks, Audit/Reporting, contratos/eventos internos y readiness. **No existe próximo lote de refinamiento funcional planificado antes de implementación**; cualquier implementación requiere autorización expresa.
-- Estado funcional: Identity, Inventory y Agent/Collector autorizados, Support hasta lifecycle terminal, Discovery hasta creación/vínculo `INCORPORATED`, OLA 5, Audit, Reporting v1 y la primera vertical Automation `OLA6-AUT-001a` están integrados y verificados. OLA 6 queda funcionalmente cerrada por `AC-JAXON-106`; n8n y otros triggers, reglas, acciones y canales permanecen fuera, y n8n está `DIFERIDO_CONDICIONAL`.
+- Estado funcional: Identity, Inventory y Agent/Collector autorizados, Support hasta lifecycle terminal, Discovery hasta creación/vínculo `INCORPORATED`, OLA 5, Audit, Reporting v1 y la primera vertical Automation `OLA6-AUT-001a` están integrados y verificados. OLA 6 queda funcionalmente cerrada por `AC-JAXON-106`; `OLA7-PKG-001a` añade únicamente packaging Linux x86_64 verificado para los dos programas Python. n8n y otros triggers, reglas, acciones y canales permanecen fuera, y n8n está `DIFERIDO_CONDICIONAL`.
 
 ## 1. Identidad
 
@@ -376,7 +376,7 @@ Perfil documental: `ESTANDAR`. Ver `docs/00-gobierno/MATRIZ_ACTIVACION.md`.
 - Frontend CI: `npm ci`, lint, typecheck, Vitest/RTL y `next build`.
 - Estado frontend: `Frontend CI` ejecuta esos gates y auditorías de producción/completa en PR hacia `develop/main`, push a `develop` y manualmente. Ambas auditorías están limpias tras el refresh puntual autorizado de `undici` y `zod` transitivos de desarrollo; el verificador permanece cerrado ante cualquier hallazgo no reconocido.
 - Python CI: `uv sync --locked`, Ruff, pytest, contratos/SFTP y packaging cuando aplique.
-- Estado Python: `Python CI` ejecuta sincronización estricta, lock, Ruff, pytest, build, auditoría, verificación local del bundle y ambos entrypoints. `cryptography` 50.0.2 genera la identidad Ed25519 local; `jsonschema` 4.26.0 y `referencing` 0.37.0 validan contratos Agent offline; Paramiko 5.0.0 implementa SFTP con host key fijada. PyInstaller permanece pendiente y es el primer bloque recomendado, no autorizado, por `SPIKE-OLA7-READINESS-001`.
+- Estado Python: `Python CI` ejecuta sincronización estricta, lock, Ruff, pytest, build, auditoría, ambos entrypoints y, desde `OLA7-PKG-001a`, build/verificación/smoke efímeros de dos bundles Linux x86_64 `onedir`. `cryptography` 50.0.2 genera la identidad Ed25519 local; `jsonschema` 4.26.0 y `referencing` 0.37.0 validan contratos offline; Paramiko 5.0.0 implementa SFTP con host key fijada; PyInstaller 6.22.3 queda fijado y auditado. No se publican artefactos.
 - Dockerfiles backend/frontend multi-stage; runtime no-root.
 - Una imagen por componente/version; tags SemVer + Git SHA y promoción por digest inmutable. `latest` no es identidad de deployment.
 - Local usa Compose principalmente para infraestructura y permite ejecución nativa de backend/frontend; Development integra imágenes de CI; Test es efímero; QA estable con datos sintéticos; Production consume artefactos publicados/promovidos y no compila código fuente.
@@ -557,7 +557,7 @@ La existencia de journeys verticales verificados no equivale a cumplimiento comp
 
 ### Gates técnicos de release pendientes
 
-- packaging PyInstaller por sistema operativo soportado; hoy solo existe ejecución Python POSIX y builds wheel/sdist;
+- packaging PyInstaller para otros sistemas operativos soportados; Linux x86_64 `onedir` está integrado y verificado por `OLA7-PKG-001a`, sin publicación;
 - publicación inmutable de imágenes backend/frontend y paquetes Python, promoción sin rebuild por digest/checksum, SBOM, provenance/firma según decisión y política de retención;
 - entorno QA estable reproducible, datos sintéticos, matriz de versiones y recorrido E2E de release;
 - topología/versionado de despliegue, migración explícita, instalación, upgrade, smoke, rollback/roll-forward y configuración operativa;
@@ -581,28 +581,28 @@ Antes de Production deben fijarse hardware y recursos, virtualización/topologí
 
 Capacidad de 1000 Agents, tuning DB/JVM/pools, thresholds adicionales, hardware mínimo, SLO/RPO/RTO y frecuencia final de drills permanecen `EVIDENCE_DRIVEN`. n8n, otros canales Automation, BI avanzado, HA, Kubernetes, cloud/IaC y SLA comercial no bloquean el core en su estado aprobado.
 
-### Secuencia corta recomendada, no autorizada
+### Secuencia corta recomendada
 
-1. **`OLA7-PKG-001a` propuesto:** packaging Linux x86_64 `onedir` separado de Agent y Discovery Executor en `automation-collector`.
+1. **`OLA7-PKG-001a` completado:** packaging Linux x86_64 `onedir` separado de Agent y Discovery Executor en `automation-collector`.
 2. **Supply chain y promoción:** publicación inmutable de componentes, SBOM/provenance/firma decidida y promoción por digest sin rebuild.
 3. **QA y despliegue seguro:** topología QA, proxy/TLS/DNS/secrets ficticios o protegidos, instalación/upgrade/smoke/rollback.
 4. **Protección de datos y DR:** base backup+WAL/PITR, documentos, cifrado, copia fuera de dominio y restore integral.
 5. **Observabilidad y operación:** stack, dashboards, alertas, runbooks y owners.
 6. **Evidencia de release:** regresión cross-browser, seguridad, resiliencia, carga/capacidad/soak y drill RTO/RPO.
 
-El primer bloque propuesto afecta solo `automation-collector`; fija PyInstaller 6.22.x, crea bundles `onedir` separados con contratos incluidos, manifiesto/checksums y pruebas desde el bundle sin depender del entorno editable. Excluye publicación, Release/Package, firma, daemon/servicio, self-update, nuevas capacidades, cambios contractuales, otros sistemas operativos, backend/frontend y Production. Debe delimitar plataformas, entradas incluidas, reproducibilidad verificable, auditoría de dependencias y criterios negativos antes de solicitar autorización.
+El primer bloque afectó solo `automation-collector`; fijó PyInstaller 6.22.3, creó bundles `onedir` separados con contratos incluidos, manifests/checksums y pruebas desde el bundle sin depender del entorno editable. Excluyó publicación, Release/Package, firma, daemon/servicio, self-update, nuevas capacidades, cambios contractuales, otros sistemas operativos, backend/frontend y Production.
 
-Detalle preparatorio de `OLA7-PKG-001a`, todavía **no aprobado**:
+Resultado verificado de `OLA7-PKG-001a` bajo `AC-JAXON-107`:
 
-- **Objetivo:** obtener dos unidades instalables Linux x86_64 verificables, una para `jaxon-agent` y otra para `jaxon-discovery-executor`, desde el mismo commit y lockfile.
+- **Objetivo:** obtener dos unidades ejecutables Linux x86_64 verificables, una para `jaxon-agent` y otra para `jaxon-discovery-executor`, desde el mismo commit y lockfile.
 - **Repositorio y fronteras:** solo `automation-collector`; programas e identidades continúan separados. No afecta módulos backend ni frontend.
-- **Acuerdos/requisitos aplicables:** AC-JAXON-017/018/024/041, Python 3.14.x, PyInstaller 6.22.x `onedir`, mínimo privilegio, contratos vendorizados y ausencia de self-update. AC-JAXON-041 fija el packaging del Agent; extender la misma herramienta al Discovery Executor forma parte de esta propuesta y no se presenta como decisión ya aprobada.
+- **Acuerdos/requisitos aplicables:** AC-JAXON-017/018/024/041/107, Python 3.14.8, PyInstaller 6.22.3 `onedir`, mínimo privilegio, contratos vendorizados y ausencia de self-update.
 - **Contratos/datos:** Agent 1.0 y Discovery Job/Result 1.0 permanecen byte a byte; no OpenAPI, migraciones ni datos de negocio. Cada bundle incluye únicamente su contrato público necesario.
 - **Seguridad:** build limpio desde `uv.lock`; dependencia fijada; auditoría existente; prohibición de claves, `sftp.json`, ledgers, credenciales y configuración real en bundle/logs; inventario de contenido; SHA-256 aporta integridad, no firma/autenticidad.
-- **Criterios de aceptación:** `uv lock --check`, Ruff, pytest y verificadores de bundles contractuales verdes; build de ambos `onedir`; ejecución de smoke desde directorio limpio sin `uv`, venv ni source tree; `--help`/errores seguros; inicialización temporal con modos privados; carga offline de contratos; manifiesto cerrado con versión, commit, plataforma, entrypoint, archivos y hashes; segunda construcción limpia funcionalmente equivalente; ningún acceso de red durante build salvo resolución previamente declarada de dependencias.
-- **Pruebas negativas:** contrato ausente/alterado, bundle cruzado, plataforma no soportada, estado parcial, permisos inseguros y contenido inesperado deben fallar cerrado.
+- **Criterios verificados:** `uv lock --check`, Ruff, 177 pruebas pytest, contratos, wheel/sdist y auditoría verdes; build de ambos `onedir`; smoke fuera del repositorio sin venv ni source tree; inicialización temporal; carga offline mediante `importlib.resources`; manifest cerrado por plataforma, runtime, entrypoint, archivos, modos y hashes; inspección del archivo Python congelado; builds limpios locales y de CI.
+- **Pruebas negativas:** contrato/recurso ausente o alterado, bundle cruzado, plataforma no soportada, metadata abierta, ruta/symlink inseguro, modo o contenido inesperado fallan cerrado.
 - **Fuera de alcance:** publicación o retención remota, GitHub Release/Package, GHCR, firma/provenance, Windows/macOS, instalador, daemon/systemd, cuenta de servicio, upgrade/self-update, polling o retries nuevos, spool general, nuevas capabilities y SFTPGo Production.
-- **Operación remota eventual:** cualquier implementación necesitaría autorización expresa para rama/PR y, si modifica el workflow existente para construir los bundles, debe clasificar y verificar ese cambio por riesgo; este spike no concede ese permiso.
+- **Evidencia remota:** `AUTOMATION-COLLECTOR#13`, squash `adf91d0433f48859ae3b9ae3a279efca39b987c6`, runs verdes `46233490795`/`46233571193`; rama eliminada y ningún artefacto publicado.
 
 ## 21. Reglas para IA
 
@@ -671,4 +671,4 @@ Cuando exista `POR_DECIDIR` o más de un camino razonable:
 
 ### Siguiente fase
 
-Baseline `DESIGN_READY`, con OLA 6 funcionalmente cerrada por `AC-JAXON-106`, n8n `DIFERIDO_CONDICIONAL` y `SPIKE-OLA7-READINESS-001` completado solo como análisis. `OLA7-PKG-001a` es la primera propuesta, no un acuerdo ni una autorización. `PRODUCTION_READY = NO`.
+Baseline `DESIGN_READY`, con OLA 6 funcionalmente cerrada por `AC-JAXON-106`, n8n `DIFERIDO_CONDICIONAL` y `OLA7-PKG-001a` completado, integrado y verificado bajo `AC-JAXON-107`. Publicación/promoción y los demás gates de OLA 7 requieren nueva delimitación y autorización. `PRODUCTION_READY = NO`.
