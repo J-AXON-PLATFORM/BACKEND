@@ -152,21 +152,25 @@ La ampliación de contenedor se integró mediante `FRONTEND#2`, squash `94d8ce2e
 
 Las auditorías de producción y completa son bloqueantes y están limpias. Durante `FRONTEND#21`, el feed incorporó tres advisories para `undici@8.11.2` y uno para `zod@4.6.5`, ambos transitivos exclusivamente de desarrollo; una excepción correctiva autorizada actualizó solo sus entradas existentes de lockfile a `8.12.2` y `4.6.6`. `scripts/verify-npm-audit.mjs` permanece fail-closed ante cualquier hallazgo no reconocido. ESLint 9.39.5 permanece como riesgo EOL temporal porque la combinación aprobada con ESLint 10.12.0 falló de forma ejecutable y debe revisarse cuando la cadena oficial publique compatibilidad.
 
-## Estado implementado en automation-collector -- TEC-QLT-002a y OLA7-PKG-001a
+## Estado implementado en automation-collector -- TEC-QLT-002a, OLA7-PKG-001a y OLA7-SC-001a
 
 El workflow `.github/workflows/python-ci.yml`, denominado `Python CI`, implementa la línea base ejecutable actual de Python:
 
-- Pull Requests hacia `develop` o `main`, pushes a `develop` y ejecución manual mediante `workflow_dispatch`;
+- Pull Requests hacia `develop` o `main`, pushes a `develop` y ejecución manual mediante `workflow_dispatch`; la publicación solo se habilita en push a `develop`;
 - job estable `Python verification` sobre `ubuntu-24.04`, con timeout de 20 minutos;
 - Python 3.14.8 desde `.python-version` y uv 0.12.24 fijado también mediante `tool.uv.required-version`;
 - pasos separados para sincronización `uv sync --locked`, `uv lock --check`, Ruff lint, Ruff format check, pytest, contratos, build, pip-audit y ejecución de ambos entrypoints;
-- build PyInstaller 6.22.3 de dos bundles Linux x86_64 `onedir`, manifests SHA-256 cerrados, inspección de segregación y smoke fuera del repositorio; salidas efímeras sin `upload-artifact`;
-- permisos `contents: read`, sin secretos, publicación, artefactos o despliegue;
+- build PyInstaller 6.22.3 de dos bundles Linux x86_64 `onedir`, manifests SHA-256 cerrados, inspección de segregación y smoke fuera del repositorio;
+- preparación determinista de exactamente ocho assets: dos archives, dos manifests, dos SBOM CycloneDX JSON, `release-manifest.json` y `SHA256SUMS`; el job de verificación los transfiere una sola vez mediante `upload-artifact` interno con retención de un día;
+- job `Publish Development` dependiente, exclusivo de push a `develop`, con `contents: write`, `id-token: write` y `attestations: write`; crea draft, carga sin reemplazo, atestigua, publica prerelease y verifica bytes, hashes, tag, commit, inventario e inmutabilidad;
+- permisos `contents: read` en verificación y permisos mínimos de escritura solo en publicación; sin secretos, Packages/registries o despliegue;
 - `actions/checkout@v7.0.1`, `actions/setup-python@v7.0.0` y `astral-sh/setup-uv@v10.2.0` fijadas por SHA completo, con credenciales persistentes deshabilitadas;
 - concurrencia por workflow y rama o Pull Request, con cancelación de ejecuciones obsoletas.
 - checkout de historial completo y el mismo gate Gitleaks bloqueante, sin modificar `pyproject.toml` o `uv.lock`.
 
-La activación base fue integrada mediante `AUTOMATION-COLLECTOR#1`, squash `a040c5fba34fae22903088b82191e8355deaab26`, con runs verdes `37852626079` y `37852683236`. AC-JAXON-059 añade `jsonschema`/`referencing`, pruebas contractuales y verificación local del manifest al mismo workflow. `OLA2-SFTP-001a` añade Paramiko 5.0.0 y pruebas de configuración/host-key/conexión. `OLA2-SNP-001a` añade al mismo pytest generación mínima, validación offline previa a red, límite, transferencia/cleanup atómicos y salida segura. `OLA7-PKG-001a` fue integrado mediante `AUTOMATION-COLLECTOR#13`, squash `adf91d0433f48859ae3b9ae3a279efca39b987c6`, con runs verdes `46233490795` y `46233571193`. Packaging para otros SO, publicación, polling, retries y spool quedan pendientes.
+La activación base fue integrada mediante `AUTOMATION-COLLECTOR#1`, squash `a040c5fba34fae22903088b82191e8355deaab26`, con runs verdes `37852626079` y `37852683236`. AC-JAXON-059 añade `jsonschema`/`referencing`, pruebas contractuales y verificación local del manifest al mismo workflow. `OLA2-SFTP-001a` añade Paramiko 5.0.0 y pruebas de configuración/host-key/conexión. `OLA2-SNP-001a` añade al mismo pytest generación mínima, validación offline previa a red, límite, transferencia/cleanup atómicos y salida segura. `OLA7-PKG-001a` fue integrado mediante `AUTOMATION-COLLECTOR#13`, squash `adf91d0433f48859ae3b9ae3a279efca39b987c6`, con runs verdes `46233490795` y `46233571193`.
+
+`OLA7-SC-001a` se integró mediante `AUTOMATION-COLLECTOR#14`, squash `50f6be1fe328d48bf3c5ba4121adcbce6e41533b`, y el correctivo mínimo autorizado `#15`, squash `57af1e06e04a131a2f3eed95bbf1525099883c4b`. Los runs de PR `46273552084` y `46274223800` quedaron verdes y omitieron publicación. El primer post-merge `46273705752` falló diagnosticado en la lectura administrativa `/immutable-releases` con `403`, sin draft/tag/release; no se relanzó. El definitivo `46274349001` quedó verde y publicó `automation-collector-dev-57af1e06e04a131a2f3eed95bbf1525099883c4b`, prerelease `immutable=true` con ocho assets y atestaciones verificadas. Release immutability está habilitada en el repositorio. Packaging para otros SO, promoción efectiva, polling, retries y spool quedan pendientes.
 
 ## Baseline Dependabot y detección de secretos
 

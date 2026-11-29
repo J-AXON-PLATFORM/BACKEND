@@ -45,4 +45,4 @@ Definir empaquetado, plataformas, checksums, firma y actualización.
 - códigos: `0` para ejecución/idle correcto y `2` para fallo cerrado;
 - efectos: como máximo un Result local pendiente entregado o un Job final recogido, ejecutado y entregado;
 - idempotencia: ledger local y comparación remota byte a byte evitan reejecución/overwrite;
-- compatibilidad: POSIX/Linux, foreground manual; `OLA7-PKG-001a` añade bundle PyInstaller `onedir` Linux x86_64 separado, sin polling, retries automáticos o daemon.
+- compatibilidad: POSIX/Linux, foreground manual; `OLA7-PKG-001a` añade bundle PyInstaller `onedir` Linux x86_64 separado y `OLA7-SC-001a` lo publica en Development como archive inmutable con manifest, SBOM CycloneDX, SHA-256 y provenance, sin polling, retries automáticos, daemon o promoción a QA/Production.

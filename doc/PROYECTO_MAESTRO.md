@@ -3,8 +3,8 @@
 > **Clasificación:** OBLIGATORIO  
 > **Versión del framework:** 1.0.0  
 > **Proyecto:** J-AXON  
-> **Revisión de continuidad:** CKP-JAXON-005 | cierre verificado de `OLA7-PKG-001a`, 2026-11-29
-> **Estado documental:** baseline v1 `DESIGN_READY`; OLA 6 funcionalmente cerrada; n8n `DIFERIDO_CONDICIONAL`; packaging Linux x86_64 inicial de OLA 7 integrado y verificado; `PRODUCTION_READY = NO`.
+> **Revisión de continuidad:** CKP-JAXON-005 | cierre verificado de `OLA7-SC-001a`, 2026-11-29
+> **Estado documental:** baseline v1 `DESIGN_READY`; OLA 6 funcionalmente cerrada; n8n `DIFERIDO_CONDICIONAL`; bundles Linux x86_64 publicados de forma inmutable en Development con SBOM y provenance; `PRODUCTION_READY = NO`.
 > **Regla:** Los acuerdos aprobados son diseño/forma de trabajo, no evidencia de implementación. Los campos que siguen `POR_DECIDIR` no deben inventarse.
 
 Para continuidad leer, en este orden: [REGISTRO_ACUERDOS_JAXON.md](docs/00-gobierno/REGISTRO_ACUERDOS_JAXON.md), [TRABAJO_ACTUAL.md](docs/16-contexto/TRABAJO_ACTUAL.md), este `PROYECTO_MAESTRO.md` y [PENDIENTES_JAXON.md](docs/16-contexto/PENDIENTES_JAXON.md). El checkpoint conversacional se distribuye aparte del framework como `CHECKPOINT_JAXON_CKP_005.md`.
@@ -24,7 +24,7 @@ Para continuidad leer, en este orden: [REGISTRO_ACUERDOS_JAXON.md](docs/00-gobie
 - Responsable de aprobar decisiones significativas: usuario promotor de J-AXON; identidad formal `POR_DECIDIR`.
 - Fecha de última revisión de continuidad: 2026-11-29.
 - Refinamiento aprobado hasta: **Lote 54**. Lotes 49--54 consolidan Support, Inventory, Collector tasks, Audit/Reporting, contratos/eventos internos y readiness. **No existe próximo lote de refinamiento funcional planificado antes de implementación**; cualquier implementación requiere autorización expresa.
-- Estado funcional: Identity, Inventory y Agent/Collector autorizados, Support hasta lifecycle terminal, Discovery hasta creación/vínculo `INCORPORATED`, OLA 5, Audit, Reporting v1 y la primera vertical Automation `OLA6-AUT-001a` están integrados y verificados. OLA 6 queda funcionalmente cerrada por `AC-JAXON-106`; `OLA7-PKG-001a` añade únicamente packaging Linux x86_64 verificado para los dos programas Python. n8n y otros triggers, reglas, acciones y canales permanecen fuera, y n8n está `DIFERIDO_CONDICIONAL`.
+- Estado funcional: Identity, Inventory y Agent/Collector autorizados, Support hasta lifecycle terminal, Discovery hasta creación/vínculo `INCORPORATED`, OLA 5, Audit, Reporting v1 y la primera vertical Automation `OLA6-AUT-001a` están integrados y verificados. OLA 6 queda funcionalmente cerrada por `AC-JAXON-106`; OLA 7 dispone de packaging Linux x86_64 y publicación Development inmutable verificados para los dos programas Python. n8n y otros triggers, reglas, acciones y canales permanecen fuera, y n8n está `DIFERIDO_CONDICIONAL`.
 
 ## 1. Identidad
 
@@ -365,7 +365,7 @@ Perfil documental: `ESTANDAR`. Ver `docs/00-gobierno/MATRIZ_ACTIVACION.md`.
 
 - CI obligatorio con GitHub Actions por repo: `backend`, `frontend`, `automation-collector`.
 - PR a `develop/main`: suites `fast + integration` como checks obligatorios.
-- Push/merge válido a `develop`: construir/publicar artefacto inmutable para Development.
+- Push/merge válido a `develop`: construir/publicar artefacto inmutable para Development; `automation-collector` ya lo materializa para sus dos bundles Linux x86_64.
 - CD progresivo: Development -> QA -> Production usando **el mismo digest**, sin rebuild; Production requiere aprobación explícita.
 - GitHub Actions con permisos mínimos; actions externas fijadas por SHA completo. Dependabot mediante PR; CodeQL/GHAS donde esté disponible sin dependencia obligatoria de licencia.
 - Estado supply-chain OLA 0: `develop` es la default branch de los tres repositorios y `main` conserva su rol de producción. Dependency Graph, Dependabot alerts y security updates agrupados están habilitados; `.github/dependabot.yml` bloquea version updates ordinarios. Los jobs existentes ejecutan Gitleaks 8.30.1 sobre historial completo, fijado por SHA-256, bloqueante y con redacción total.
@@ -376,18 +376,18 @@ Perfil documental: `ESTANDAR`. Ver `docs/00-gobierno/MATRIZ_ACTIVACION.md`.
 - Frontend CI: `npm ci`, lint, typecheck, Vitest/RTL y `next build`.
 - Estado frontend: `Frontend CI` ejecuta esos gates y auditorías de producción/completa en PR hacia `develop/main`, push a `develop` y manualmente. Ambas auditorías están limpias tras el refresh puntual autorizado de `undici` y `zod` transitivos de desarrollo; el verificador permanece cerrado ante cualquier hallazgo no reconocido.
 - Python CI: `uv sync --locked`, Ruff, pytest, contratos/SFTP y packaging cuando aplique.
-- Estado Python: `Python CI` ejecuta sincronización estricta, lock, Ruff, pytest, build, auditoría, ambos entrypoints y, desde `OLA7-PKG-001a`, build/verificación/smoke efímeros de dos bundles Linux x86_64 `onedir`. `cryptography` 50.0.2 genera la identidad Ed25519 local; `jsonschema` 4.26.0 y `referencing` 0.37.0 validan contratos offline; Paramiko 5.0.0 implementa SFTP con host key fijada; PyInstaller 6.22.3 queda fijado y auditado. No se publican artefactos.
+- Estado Python: `Python CI` ejecuta sincronización estricta, lock, Ruff, pytest, build, auditoría, ambos entrypoints y build/verificación/smoke de dos bundles Linux x86_64 `onedir`. En push integrado a `develop`, prepara exactamente ocho assets una sola vez, conserva sus bytes mediante artifact interno de un día, genera SBOM CycloneDX con `cyclonedx-bom==9.0.0`, atestigua con GitHub Artifact Attestations y publica la prerelease inmutable `automation-collector-dev-<SHA_COMPLETO>`. El corte verificado apunta a `57af1e06e04a131a2f3eed95bbf1525099883c4b`; `cryptography` 50.0.2, `jsonschema` 4.26.0, `referencing` 0.37.0, Paramiko 5.0.0 y PyInstaller 6.22.3 permanecen fijados.
 - Dockerfiles backend/frontend multi-stage; runtime no-root.
 - Una imagen por componente/version; tags SemVer + Git SHA y promoción por digest inmutable. `latest` no es identidad de deployment.
 - Local usa Compose principalmente para infraestructura y permite ejecución nativa de backend/frontend; Development integra imágenes de CI; Test es efímero; QA estable con datos sintéticos; Production consume artefactos publicados/promovidos y no compila código fuente.
 - Compose con base común + overrides donde aporte; topología final de Production no queda congelada todavía.
 - Agent queda fuera del Compose central; packaging propio PyInstaller por SO. SFTPGo se integra como infraestructura donde corresponda.
-- GHCR como registro inicial de imágenes; paquetes Agent por releases separadas.
+- GHCR como registro inicial futuro de imágenes; paquetes Agent/Discovery por GitHub Releases separadas. La primera prerelease Development inmutable ya existe, sin Packages ni registry.
 - Configuración externa; archivos/scripts/migraciones/config no secreta versionados; secretos separados de CI/runtime.
 - No se adopta todavía Terraform/OpenTofu: infraestructura física/virtualización/proveedor no están definidos. Compose, configuración no secreta y scripts de deployment/backup/restore sí deben ser versionados/reproducibles. IaC real se reevaluará con infraestructura conocida.
 - Rollback/roll-forward plan; backup antes de upgrades con riesgo de datos.
 - Zero-downtime no requerido v1; ventanas de mantenimiento controladas permitidas.
-- Health/readiness para despliegue; release traceable a commit/tests/artifacts/contracts/migrations/SBOM/version.
+- Health/readiness para despliegue; release traceable a commit/tests/artifacts/contracts/migrations/SBOM/version. El corte Python Development añade SHA-256, provenance verificable y promoción futura por los mismos bytes/digests.
 
 ## 14. Cloud / infraestructura
 
@@ -557,8 +557,8 @@ La existencia de journeys verticales verificados no equivale a cumplimiento comp
 
 ### Gates técnicos de release pendientes
 
-- packaging PyInstaller para otros sistemas operativos soportados; Linux x86_64 `onedir` está integrado y verificado por `OLA7-PKG-001a`, sin publicación;
-- publicación inmutable de imágenes backend/frontend y paquetes Python, promoción sin rebuild por digest/checksum, SBOM, provenance/firma según decisión y política de retención;
+- packaging PyInstaller para otros sistemas operativos soportados; Linux x86_64 `onedir` está integrado, publicado y verificado por `OLA7-PKG-001a`/`OLA7-SC-001a`;
+- publicación inmutable de imágenes backend/frontend y promoción efectiva de componentes sin rebuild por digest/checksum; los paquetes Python Development ya incluyen SBOM CycloneDX y provenance;
 - entorno QA estable reproducible, datos sintéticos, matriz de versiones y recorrido E2E de release;
 - topología/versionado de despliegue, migración explícita, instalación, upgrade, smoke, rollback/roll-forward y configuración operativa;
 - reverse proxy, TLS, DNS y runtime secrets reales por instalación;
@@ -571,7 +571,7 @@ Los tres repositorios públicos conservan Dependabot y Gitleaks, pero carecen de
 
 La configuración ejecutable actual está concentrada en `backend/src/main/resources/application.yml`, `compose.yaml` y `.env.example`: cubre Local y defaults de aplicación, no una matriz QA/Production aprobada. Antes de QA deben clasificarse todas las `JAXON_*`, `PG*` y `NEXT_PUBLIC_*` por componente, entorno, secreto/no secreto, obligatoriedad, default permitido, owner y rotación; `NEXT_PUBLIC_JAXON_API_URL` debe seguir siendo exclusivamente pública. No se consideran “variables reales” los valores ficticios de los harness.
 
-Los workflows actuales usan runners estándar `ubuntu-24.04` y no publican artefactos. La documentación de billing de GitHub consultada el 2026-11-28 indica que el cómputo de runners estándar en repositorios públicos no consume el presupuesto incluido; larger runners, Packages, artefactos y exceso de caché sí tienen límites/coste propios. El job `DOCS_ONLY` no restaura/guarda la caché SFTPGo ni sube artefactos. La política Actions de la organización no pudo consultarse porque el token disponible carece de permiso administrativo y debe verificarla un owner antes de introducir publicación o runners distintos.
+Los workflows usan runners estándar `ubuntu-24.04`. La documentación de billing de GitHub consultada el 2026-11-28 indica que su cómputo en repositorios públicos no consume el presupuesto incluido; larger runners, Packages, artifacts y exceso de caché sí tienen límites/coste propios. `automation-collector` usa un artifact interno de retención de un día para transferir los bytes verificados al publicador y GitHub Releases para los ocho assets durables; no usa Packages. El job backend `DOCS_ONLY` no restaura/guarda la caché SFTPGo ni sube artefactos.
 
 ### Decisiones obligatorias por instalación
 
@@ -584,7 +584,7 @@ Capacidad de 1000 Agents, tuning DB/JVM/pools, thresholds adicionales, hardware 
 ### Secuencia corta recomendada
 
 1. **`OLA7-PKG-001a` completado:** packaging Linux x86_64 `onedir` separado de Agent y Discovery Executor en `automation-collector`.
-2. **Supply chain y promoción:** publicación inmutable de componentes, SBOM/provenance/firma decidida y promoción por digest sin rebuild.
+2. **`OLA7-SC-001a` completado:** publicación Development inmutable de los paquetes Python, SBOM CycloneDX, provenance y base para promoción futura por los mismos bytes/digests.
 3. **QA y despliegue seguro:** topología QA, proxy/TLS/DNS/secrets ficticios o protegidos, instalación/upgrade/smoke/rollback.
 4. **Protección de datos y DR:** base backup+WAL/PITR, documentos, cifrado, copia fuera de dominio y restore integral.
 5. **Observabilidad y operación:** stack, dashboards, alertas, runbooks y owners.
@@ -603,6 +603,17 @@ Resultado verificado de `OLA7-PKG-001a` bajo `AC-JAXON-107`:
 - **Pruebas negativas:** contrato/recurso ausente o alterado, bundle cruzado, plataforma no soportada, metadata abierta, ruta/symlink inseguro, modo o contenido inesperado fallan cerrado.
 - **Fuera de alcance:** publicación o retención remota, GitHub Release/Package, GHCR, firma/provenance, Windows/macOS, instalador, daemon/systemd, cuenta de servicio, upgrade/self-update, polling o retries nuevos, spool general, nuevas capabilities y SFTPGo Production.
 - **Evidencia remota:** `AUTOMATION-COLLECTOR#13`, squash `adf91d0433f48859ae3b9ae3a279efca39b987c6`, runs verdes `46233490795`/`46233571193`; rama eliminada y ningún artefacto publicado.
+
+Resultado verificado de `OLA7-SC-001a` bajo `AC-JAXON-108`:
+
+- **Objetivo:** publicar para Development los mismos bundles Linux x86_64 verificados, con identidad por SHA completo, SBOM, checksums, provenance e inmutabilidad, de modo que una promoción futura reutilice exactamente los mismos bytes.
+- **Repositorio y workflow:** solo `automation-collector`; `Python verification` conserva todos sus gates, prepara los ocho assets una vez y `Publish Development` se ejecuta únicamente tras push integrado a `develop`.
+- **Release:** `automation-collector-dev-57af1e06e04a131a2f3eed95bbf1525099883c4b`, `draft=false`, `prerelease=true`, `immutable=true`, tag y `target_commitish` en `57af1e06e04a131a2f3eed95bbf1525099883c4b`.
+- **Inventario SHA-256:** Agent SBOM `7dcbda4c1ecc02b2ddd11b07ef760f79f3c4eb9fa9f7d65ea135d679516cca1d`, manifest `bd5efde3d433d58a0c6ee5afafb8a8032090f343a204742efe77b2f45758f5b6` y archive `e977afedb0989ccfc257b3bdce7f3777f730992b875179c815cb0489ac058b70`; Discovery SBOM `923fba9913529e97933951d9821fe9fabcfa6b159f4343cf48c4dc8ceb99fd93`, manifest `24d757ff797145b8cba014768b0dcfb9f8f59741c93c4424f7209626336ebb84` y archive `b6c37c357ccc9c3327cb2c4376ce74d40e32fd9b1a43fc31cd5c4cafa6f38266`; release manifest `86451cea051a60afbdd769f74673b7c8c96696b28950f14e507cabeae5c55859`; `SHA256SUMS` `d548fd3c6ff4739e1d7980b4ad9f3f0861a4f6ee652367658bf7648ff9c036f7`.
+- **Seguridad:** `cyclonedx-bom==9.0.0` aislado y auditado; `actions/attest@v4` fijada por SHA; permisos de escritura mínimos solo en publicación; sin claves, secretos, GPG, cosign independiente o servicio externo. Release immutability está habilitada.
+- **Verificación:** descarga y comparación byte a byte, `SHA256SUMS`, `gh attestation verify`, `gh release verify`, `gh release verify-asset`, inventario cerrado, tag/commit y `immutable=true`.
+- **Evidencia remota:** `AUTOMATION-COLLECTOR#14`, squash `50f6be1fe328d48bf3c5ba4121adcbce6e41533b`, PR verde `46273552084`; post-merge `46273705752` fallido y no relanzado por `403` administrativo, sin release parcial. Correctivo mínimo `#15`, squash `57af1e06e04a131a2f3eed95bbf1525099883c4b`, runs verdes `46274223800`/`46274349001`; ramas eliminadas.
+- **Fuera de alcance:** Packages/registries, release estable, promoción efectiva, QA/Production, otros SO/arquitecturas, instaladores, daemon/servicio, self-update, contratos, migraciones, nuevas capacidades y despliegues.
 
 ## 21. Reglas para IA
 
@@ -671,4 +682,4 @@ Cuando exista `POR_DECIDIR` o más de un camino razonable:
 
 ### Siguiente fase
 
-Baseline `DESIGN_READY`, con OLA 6 funcionalmente cerrada por `AC-JAXON-106`, n8n `DIFERIDO_CONDICIONAL` y `OLA7-PKG-001a` completado, integrado y verificado bajo `AC-JAXON-107`. Publicación/promoción y los demás gates de OLA 7 requieren nueva delimitación y autorización. `PRODUCTION_READY = NO`.
+Baseline `DESIGN_READY`, con OLA 6 funcionalmente cerrada por `AC-JAXON-106`, n8n `DIFERIDO_CONDICIONAL` y `OLA7-PKG-001a`/`OLA7-SC-001a` completados, integrados y verificados bajo `AC-JAXON-107/108`. Promoción efectiva, QA/Production y los demás gates de OLA 7 requieren nueva delimitación y autorización. `PRODUCTION_READY = NO`.
