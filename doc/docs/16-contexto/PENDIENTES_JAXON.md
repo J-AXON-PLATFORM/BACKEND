@@ -6,7 +6,7 @@
 
 ## Punto de reanudación
 
-No reabrir AC-JAXON-001..108 ni los Lotes 30--54 salvo instrucción expresa o contradicción documental real.
+No reabrir AC-JAXON-001..109 ni los Lotes 30--54 salvo instrucción expresa o contradicción documental real.
 
 La baseline técnica de OLA 0 fue completada y verificada. `OLA1-IAM-001a` incorpora la primera funcionalidad: tablas exclusivamente en `identity`, login, `/auth/me`, sesión opaca, bootstrap, límites de intentos, outbox productor, UI mínima y Playwright real. El bloque fue completado, integrado y verificado el 2026-10-11.
 
@@ -90,6 +90,8 @@ Su cierre documental quedó integrado mediante `BACKEND#62`, squash `ad65931b731
 
 `OLA7-SC-001a` está implementado, integrado y verificado exclusivamente en `automation-collector`. `AUTOMATION-COLLECTOR#14`, squash `50f6be1fe328d48bf3c5ba4121adcbce6e41533b`, tuvo PR verde `46273552084`; su post-merge `46273705752` falló antes de crear release porque el token de integración no podía leer `/immutable-releases`. El correctivo mínimo autorizado `AUTOMATION-COLLECTOR#15`, squash `57af1e06e04a131a2f3eed95bbf1525099883c4b`, tuvo runs verdes `46274223800`/`46274349001`. Este último publicó exactamente ocho assets con SBOM CycloneDX, SHA-256 y provenance en la prerelease inmutable `automation-collector-dev-57af1e06e04a131a2f3eed95bbf1525099883c4b`; tag y release apuntan al SHA exacto. No existen Packages, registry, release estable, promoción efectiva, QA o Production.
 
+`OLA7-SC-002a` está implementado, integrado y verificado en `backend` y `frontend`. `BACKEND#78`, squash `606271d6b63eb89a4d7ca5048646d6d19fd121cf`, tuvo runs verdes `46284566039`/`46287068485` y publicó `backend@sha256:7bd471a71bbc3ed636e940de678b80facc9df44dde7b985ab02d86be2f21c932`. `FRONTEND#38`, squash `dc069e9189fdefc49f7b331bbe25749c0616a3e7`, tuvo runs verdes `46290430950`/`46290784817` y publicó `frontend@sha256:7e8a139895294bf67384a5c7a7195aacaa5df74eb489087a7deb3dce01dfdaa8`. Ambas imágenes `linux/amd64` fueron descargadas por digest, verificadas no-root/read-only, escaneadas con 0 HIGH/CRITICAL y atestiguadas con provenance/SBOM CycloneDX. Los Packages son privados; no se cambió visibilidad o retención.
+
 `SPIKE-AUDIT-001` quedó registrado como análisis previo adoptado por `AC-JAXON-092`.
 
 `SPIKE-AI-GENERATION-001` quedó registrado solo como análisis: comparó generación local, proveedor externo y lifecycle de fuentes; su recomendación de generación local requiere decisiones abiertas de hardware, latencia, pesos, runtime, datos y calidad y no está aprobada.
@@ -111,7 +113,7 @@ Su cierre documental quedó integrado mediante `BACKEND#62`, squash `ad65931b731
 - owner operativo nominal por instalación y ventana real de soporte;
 - política/infra final de deployment según la instalación.
 - rulesets/branch protection y Secret Scanning/Push Protection para los repositorios públicos, sujetos a autorización GitHub independiente;
-- packaging PyInstaller para otros SO/arquitecturas y promoción efectiva por digest; Linux x86_64 ya tiene publicación Development inmutable, SBOM CycloneDX y provenance verificadas;
+- packaging PyInstaller e imágenes para otros SO/arquitecturas, y promoción efectiva por digest; Linux x86_64/amd64 ya tiene publicación Development inmutable, SBOM CycloneDX y provenance verificadas;
 - QA estable, instalación/upgrade/rollback, observabilidad centralizada y runbooks;
 - base backup+WAL/PITR, backup documental, cifrado y restore integral representativo.
 - matriz cerrada de `JAXON_*|PG*|NEXT_PUBLIC_*` por entorno/owner/secreto/default y verificación por owner de políticas Actions; runners estándar públicos no consumen cómputo incluido, pero storage, Packages, caché excedente y larger runners conservan límites/coste.
@@ -141,12 +143,13 @@ Estas capacidades requieren implementación o cambio de alcance explícito antes
 
 1. `OLA7-PKG-001a` completado: PyInstaller `onedir` Linux x86_64 para ambos programas Python, contratos incluidos, manifests/checksums y smoke desde bundle.
 2. `OLA7-SC-001a` completado: publicación Development inmutable, ocho assets, SBOM CycloneDX, SHA-256 y provenance; la promoción futura reutilizará los mismos bytes/digests.
-3. QA y despliegue seguro con instalación/upgrade/rollback.
-4. Protección de datos, WAL/PITR y DR.
-5. Observabilidad, alertas y runbooks.
-6. Evidencia de seguridad, resiliencia, capacidad, soak y RTO/RPO.
+3. `OLA7-SC-002a` completado: imágenes runtime backend/frontend Development en GHCR por digest, SBOM CycloneDX y provenance.
+4. QA y despliegue seguro con instalación/upgrade/rollback.
+5. Protección de datos, WAL/PITR y DR.
+6. Observabilidad, alertas y runbooks.
+7. Evidencia de seguridad, resiliencia, capacidad, soak y RTO/RPO.
 
-Los dos primeros bloques no incluyeron daemon/servicio, nuevas capacidades, otros sistemas operativos, promoción efectiva, QA o Production. Los bloques 3--6 no están autorizados.
+Los tres primeros bloques no incluyeron daemon/servicio, nuevas capacidades, otros sistemas operativos, promoción efectiva, QA o Production. Los bloques 4--7 no están autorizados.
 
 ## Producto/organización todavía abierto
 
@@ -179,9 +182,9 @@ Los dos primeros bloques no incluyeron daemon/servicio, nuevas capacidades, otro
 - La baseline de `TEC-OPS-005a`/`TEC-OPS-006a` crea dumps custom y manifests verificables, restaura únicamente sobre un destino vacío y separado, y prueba escenarios positivos/negativos en recursos efímeros. Backup/DR Production continúa pendiente.
 - La baseline supply-chain final de OLA 0 usa `develop` como default branch sin cambiar el rol productivo de `main`; habilita Dependency Graph, Dependabot alerts y security updates agrupados; deshabilita version updates ordinarios; y añade Gitleaks bloqueante con historial completo y redacción a los tres jobs existentes. No habilita auto-merge, Secret Protection, CodeQL, SBOM, firma o publicación.
 - `TEC-QLT-006a` cerró `BACKEND#41` y no requiere acción remota adicional. La corrección documental retrospectiva queda incluida en el alcance backend de `OLA3-SUP-005a`.
-- Las autorizaciones de los bloques backend, frontend, `automation-collector`, health/contenedores, Compose Local, observabilidad, backup/restore lógico, Reporting v1, `OLA6-AUT-001a`, `OLA7-PKG-001a` y `OLA7-SC-001a` fueron consumidas. `AC-JAXON-108` cubre ahora únicamente este cierre documental. No operar Issues/Projects, crear workflows, rulesets, branch protection, Secret Scanning, nuevas tags/releases, imágenes o artefactos publicados, ni desplegar sin autorización expresa de LUIS.
+- Las autorizaciones de los bloques backend, frontend, `automation-collector`, health/contenedores, Compose Local, observabilidad, backup/restore lógico, Reporting v1, `OLA6-AUT-001a`, `OLA7-PKG-001a`, `OLA7-SC-001a` y `OLA7-SC-002a` fueron consumidas. `AC-JAXON-109` cubre ahora únicamente este cierre documental. No operar Issues/Projects, crear workflows, rulesets, branch protection, Secret Scanning, nuevas tags/releases/imágenes/artefactos, ni desplegar sin autorización expresa de LUIS.
 - No asumir autorización general para nuevas tareas de implementación a partir de los incrementos ya verificados; cada incremento requiere alcance concreto.
-- Siguiente paso remoto pendiente: validar, integrar y verificar el único Pull Request backend `DOCS_ONLY` de cierre de `AC-JAXON-108`; comprobar presupuesto Actions antes del único push. El código funcional de backend y frontend permanece intacto.
+- Siguiente paso remoto pendiente: validar, integrar y verificar el único Pull Request backend `DOCS_ONLY` de cierre de `AC-JAXON-109`; comprobar presupuesto Actions antes del único push y confirmar que no publica otra imagen. El código funcional permanece intacto.
 - Próxima acción posterior: emitir el reporte final autorizado únicamente tras post-merge, eliminación de rama y limpieza de los tres repositorios. No existe autorización para el siguiente incremento.
 - La primera vertical E2E ya fue alcanzada mediante incrementos autorizados; la continuación mantiene el mismo enfoque incremental y no implementa “todo J-AXON de una vez”.
 
