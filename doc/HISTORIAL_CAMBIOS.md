@@ -1,5 +1,12 @@
 # Historial de cambios
 
+# Baseline QA persistente -- AC-JAXON-110, 2026-11-30
+
+- Fase A integrada mediante `BACKEND#80`, squash `7458b5ea9306704ebb90e4f40752494413f137be`, con PostgreSQL/pgvector y SFTPGo genéricos publicados por digest.
+- Fase B implementa bajo `deploy/qa/` instalación local persistente, Nginx no-root, TLS/secretos, Flyway aislado, runtime sin DDL, assets atestiguados, seed/E2E, drills e inventario.
+- El correctivo prerequisite `AUTOMATION-COLLECTOR#16`, squash `1246445847ad6834e6724346c2a606ddd673c839`, cerró el arranque multiprocessing del bundle Agent congelado y publicó ocho assets inmutables nuevos.
+- QA quedó desplegado, reseteado, reinstalado y verificado localmente; Fase B permanece pendiente de integración remota. `PRODUCTION_READY = NO`.
+
 ## Imágenes runtime Development backend/frontend -- AC-JAXON-109, 2026-11-29
 
 `OLA7-SC-002a` publica exclusivamente las imágenes `linux/amd64` `ghcr.io/j-axon-platform/backend` y `ghcr.io/j-axon-platform/frontend` desde sus squashes integrados en `develop`. Cada imagen se construye una vez, conserva sus bytes entre jobs mediante artifact interno de un día, se identifica oficialmente por digest, expone el tag técnico `dev-<SHA_COMPLETO>` y porta labels OCI cerradas.

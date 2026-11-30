@@ -6,7 +6,7 @@
 
 ## Punto de reanudación
 
-No reabrir AC-JAXON-001..109 ni los Lotes 30--54 salvo instrucción expresa o contradicción documental real.
+No reabrir AC-JAXON-001..110 ni los Lotes 30--54 salvo instrucción expresa o contradicción documental real.
 
 La baseline técnica de OLA 0 fue completada y verificada. `OLA1-IAM-001a` incorpora la primera funcionalidad: tablas exclusivamente en `identity`, login, `/auth/me`, sesión opaca, bootstrap, límites de intentos, outbox productor, UI mínima y Playwright real. El bloque fue completado, integrado y verificado el 2026-10-11.
 
@@ -114,7 +114,7 @@ Su cierre documental quedó integrado mediante `BACKEND#62`, squash `ad65931b731
 - política/infra final de deployment según la instalación.
 - rulesets/branch protection y Secret Scanning/Push Protection para los repositorios públicos, sujetos a autorización GitHub independiente;
 - packaging PyInstaller e imágenes para otros SO/arquitecturas, y promoción efectiva por digest; Linux x86_64/amd64 ya tiene publicación Development inmutable, SBOM CycloneDX y provenance verificadas;
-- QA estable, instalación/upgrade/rollback, observabilidad centralizada y runbooks;
+- integración remota y cierre de la baseline QA local; observabilidad centralizada y runbooks operativos Production siguen pendientes;
 - base backup+WAL/PITR, backup documental, cifrado y restore integral representativo.
 - matriz cerrada de `JAXON_*|PG*|NEXT_PUBLIC_*` por entorno/owner/secreto/default y verificación por owner de políticas Actions; runners estándar públicos no consumen cómputo incluido, pero storage, Packages, caché excedente y larger runners conservan límites/coste.
 
@@ -144,12 +144,12 @@ Estas capacidades requieren implementación o cambio de alcance explícito antes
 1. `OLA7-PKG-001a` completado: PyInstaller `onedir` Linux x86_64 para ambos programas Python, contratos incluidos, manifests/checksums y smoke desde bundle.
 2. `OLA7-SC-001a` completado: publicación Development inmutable, ocho assets, SBOM CycloneDX, SHA-256 y provenance; la promoción futura reutilizará los mismos bytes/digests.
 3. `OLA7-SC-002a` completado: imágenes runtime backend/frontend Development en GHCR por digest, SBOM CycloneDX y provenance.
-4. QA y despliegue seguro con instalación/upgrade/rollback.
+4. `OLA7-QA-001a`: Fase A integrada y verificada; Fase B desplegada y verificada localmente con instalación/upgrade/rollback/reset/E2E, pendiente de integración backend y cierre final.
 5. Protección de datos, WAL/PITR y DR.
 6. Observabilidad, alertas y runbooks.
 7. Evidencia de seguridad, resiliencia, capacidad, soak y RTO/RPO.
 
-Los tres primeros bloques no incluyeron daemon/servicio, nuevas capacidades, otros sistemas operativos, promoción efectiva, QA o Production. Los bloques 4--7 no están autorizados.
+Los tres primeros bloques no incluyeron daemon/servicio, nuevas capacidades, otros sistemas operativos, promoción efectiva, QA o Production. El bloque 4 fue autorizado por `AC-JAXON-110`; los bloques 5--7 permanecen sin autorización.
 
 ## Producto/organización todavía abierto
 
@@ -182,10 +182,10 @@ Los tres primeros bloques no incluyeron daemon/servicio, nuevas capacidades, otr
 - La baseline de `TEC-OPS-005a`/`TEC-OPS-006a` crea dumps custom y manifests verificables, restaura únicamente sobre un destino vacío y separado, y prueba escenarios positivos/negativos en recursos efímeros. Backup/DR Production continúa pendiente.
 - La baseline supply-chain final de OLA 0 usa `develop` como default branch sin cambiar el rol productivo de `main`; habilita Dependency Graph, Dependabot alerts y security updates agrupados; deshabilita version updates ordinarios; y añade Gitleaks bloqueante con historial completo y redacción a los tres jobs existentes. No habilita auto-merge, Secret Protection, CodeQL, SBOM, firma o publicación.
 - `TEC-QLT-006a` cerró `BACKEND#41` y no requiere acción remota adicional. La corrección documental retrospectiva queda incluida en el alcance backend de `OLA3-SUP-005a`.
-- Las autorizaciones de los bloques backend, frontend, `automation-collector`, health/contenedores, Compose Local, observabilidad, backup/restore lógico, Reporting v1, `OLA6-AUT-001a`, `OLA7-PKG-001a`, `OLA7-SC-001a` y `OLA7-SC-002a` fueron consumidas. `AC-JAXON-109` cubre ahora únicamente este cierre documental. No operar Issues/Projects, crear workflows, rulesets, branch protection, Secret Scanning, nuevas tags/releases/imágenes/artefactos, ni desplegar sin autorización expresa de LUIS.
+- Las autorizaciones anteriores fueron consumidas. `AC-JAXON-110` cubre únicamente la integración y cierre de Fase B de `OLA7-QA-001a`; la excepción `AUTOMATION-COLLECTOR#16` fue consumida y no habilita otros cambios Python. No operar Issues/Projects, crear workflows, rulesets, branch protection, Secret Scanning, nuevas tags/releases/imágenes/artefactos, ni desplegar fuera de este alcance.
 - No asumir autorización general para nuevas tareas de implementación a partir de los incrementos ya verificados; cada incremento requiere alcance concreto.
-- Siguiente paso remoto pendiente: validar, integrar y verificar el único Pull Request backend `DOCS_ONLY` de cierre de `AC-JAXON-109`; comprobar presupuesto Actions antes del único push y confirmar que no publica otra imagen. El código funcional permanece intacto.
-- Próxima acción posterior: emitir el reporte final autorizado únicamente tras post-merge, eliminación de rama y limpieza de los tres repositorios. No existe autorización para el siguiente incremento.
+- Siguiente paso remoto pendiente: validar, integrar y verificar el único Pull Request backend Fase B de `AC-JAXON-110`; comprobar presupuesto Actions antes del único push y confirmar que el gating no publica imágenes.
+- Próxima acción posterior: actualizar `AGENTS.md` local y emitir el reporte final autorizado únicamente tras post-merge, eliminación de rama y limpieza de los tres repositorios. No existe autorización para el siguiente incremento.
 - La primera vertical E2E ya fue alcanzada mediante incrementos autorizados; la continuación mantiene el mismo enfoque incremental y no implementa “todo J-AXON de una vez”.
 
 ## Reglas de continuidad
