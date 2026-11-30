@@ -1,0 +1,221 @@
+name: jaxon-qa-local-001
+
+services:
+  database:
+    image: ghcr.io/j-axon-platform/postgres-pgvector@sha256:3c15e56d7b91e4008bb79c6acb21120746a111f09e8bb35a5435c6990119b158
+    environment:
+      POSTGRES_DB: jaxon_qa
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres-owner-password
+      POSTGRES_USER: jaxon_owner
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username jaxon_owner --dbname jaxon_qa"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    tmpfs:
+      - /run/postgresql:rw,noexec,nosuid,nodev,mode=0775
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777
+    volumes:
+      - /home/usuario/Documentos/J-AXON-QA/data/postgres:/var/lib/postgresql
+      - /home/usuario/Documentos/J-AXON-QA/secrets/postgres-owner-password:/run/secrets/postgres-owner-password:ro
+    networks:
+      - qa-data
+
+  sftpgo:
+    image: ghcr.io/j-axon-platform/sftpgo@sha256:f4e5367538b49cbc95a2a894639eb8b395f1b2de0255949764661d7eeedae404
+    user: "65532:65532"
+    environment:
+      SFTPGO_HTTPD__BINDINGS__0__ADDRESS: 0.0.0.0
+      SFTPGO_HTTPD__BINDINGS__0__PORT: "8080"
+      SFTPGO_LOG_LEVEL: info
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/sftpgo", "ping", "--config-dir", "/etc/sftpgo"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,uid=65532,gid=65532,mode=0700
+    ports:
+      - target: 2022
+        published: "2022"
+        host_ip: 127.0.0.1
+        protocol: tcp
+    volumes:
+      - /home/usuario/Documentos/J-AXON-QA/data/sftpgo/state:/var/lib/sftpgo
+      - /home/usuario/Documentos/J-AXON-QA/data/sftpgo/mailboxes:/srv/sftpgo
+    networks:
+      - qa-edge
+      - qa-sftp-control
+
+  migrate:
+    profiles: ["migration"]
+    image: ghcr.io/j-axon-platform/backend@sha256:7bd471a71bbc3ed636e940de678b80facc9df44dde7b985ab02d86be2f21c932
+    environment: &backend-environment
+      JAXON_ENVIRONMENT: qa
+      JAXON_DB_URL: jdbc:postgresql://database:5432/jaxon_qa
+      JAXON_DB_USERNAME: jaxon_migrator
+      JAXON_FRONTEND_ORIGIN: https://localhost
+      JAXON_IDENTITY_BOOTSTRAP_ENABLED: "false"
+      JAXON_SFTP_ENABLED: "false"
+      JAXON_AI_INDEXING_ENABLED: "false"
+      JAXON_AI_AUDIT_DISPATCH_ENABLED: "false"
+      JAXON_IDENTITY_AUDIT_DISPATCH_ENABLED: "false"
+      JAXON_INVENTORY_AUDIT_DISPATCH_ENABLED: "false"
+      JAXON_COLLECTOR_AUDIT_DISPATCH_ENABLED: "false"
+      JAXON_DISCOVERY_AUDIT_DISPATCH_ENABLED: "false"
+      JAXON_SUPPORT_AUDIT_DISPATCH_ENABLED: "false"
+      JAXON_SUPPORT_AUTOMATION_DISPATCH_ENABLED: "false"
+      JAXON_AUTOMATION_EXECUTION_ENABLED: "false"
+      JAXON_AUTOMATION_AUDIT_DISPATCH_ENABLED: "false"
+      JAXON_AI_DOCUMENT_STORAGE_ROOT: /var/lib/jaxon/documents
+      JAXON_COLLECTOR_MAILBOX_ROOT: /srv/sftpgo/data
+      JAXON_COLLECTOR_RECONCILIATION_INTERVAL: 1s
+      JAXON_COLLECTOR_SNAPSHOT_STABILITY_AGE: 500ms
+      JAXON_COLLECTOR_RESULT_STABILITY_AGE: 500ms
+      JAXON_COLLECTOR_TASK_PUBLICATION_ROOT: /srv/sftpgo/tasks
+      JAXON_COLLECTOR_TASK_RECONCILIATION_INTERVAL: 1s
+      JAXON_DISCOVERY_JOB_PUBLICATION_ROOT: /srv/sftpgo/discovery-jobs
+      JAXON_DISCOVERY_JOB_RECONCILIATION_INTERVAL: 1s
+      JAXON_DISCOVERY_RESULT_MAILBOX_ROOT: /srv/sftpgo/discovery-results
+      JAXON_DISCOVERY_RESULT_STABILITY_AGE: 500ms
+      JAXON_LOG_FORMAT: logstash
+      JAXON_TRACING_EXPORT_OTLP_ENABLED: "false"
+      SERVER_PORT: "8080"
+      SPRING_CONFIG_IMPORT: configtree:/run/secrets/backend/
+      SPRING_FLYWAY_ENABLED: "true"
+    depends_on:
+      database:
+        condition: service_healthy
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700
+    volumes:
+      - /home/usuario/Documentos/J-AXON-QA/secrets/migrator:/run/secrets/backend:ro
+      - /home/usuario/Documentos/J-AXON-QA/data/documents:/var/lib/jaxon/documents
+      - /home/usuario/Documentos/J-AXON-QA/data/sftpgo/mailboxes:/srv/sftpgo
+    networks:
+      - qa-data
+
+  backend:
+    image: ghcr.io/j-axon-platform/backend@sha256:7bd471a71bbc3ed636e940de678b80facc9df44dde7b985ab02d86be2f21c932
+    environment:
+      <<: *backend-environment
+      JAXON_DB_USERNAME: jaxon_runtime
+      JAXON_IDENTITY_BOOTSTRAP_USERNAME: qa-system-admin
+      JAXON_SFTP_ENABLED: "true"
+      JAXON_SFTPGO_ADMIN_API_URL: http://sftpgo:8080/api/v2
+      JAXON_SFTPGO_ADMIN_USERNAME: qa-sftp-admin
+      JAXON_SFTP_PUBLIC_HOST: 127.0.0.1
+      JAXON_SFTP_PUBLIC_PORT: "2022"
+      JAXON_SFTP_PUBLIC_HOST_KEY: ${JAXON_QA_SFTP_HOST_KEY:?Run deploy/qa/qa.py prepare-sftp}
+      JAXON_AI_AUDIT_DISPATCH_ENABLED: "true"
+      JAXON_IDENTITY_AUDIT_DISPATCH_ENABLED: "true"
+      JAXON_INVENTORY_AUDIT_DISPATCH_ENABLED: "true"
+      JAXON_COLLECTOR_AUDIT_DISPATCH_ENABLED: "true"
+      JAXON_DISCOVERY_AUDIT_DISPATCH_ENABLED: "true"
+      JAXON_SUPPORT_AUDIT_DISPATCH_ENABLED: "true"
+      JAXON_SUPPORT_AUTOMATION_DISPATCH_ENABLED: "true"
+      JAXON_AUTOMATION_EXECUTION_ENABLED: "true"
+      JAXON_AUTOMATION_AUDIT_DISPATCH_ENABLED: "true"
+      SPRING_FLYWAY_ENABLED: "false"
+    depends_on:
+      database:
+        condition: service_healthy
+      sftpgo:
+        condition: service_healthy
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700
+    volumes:
+      - /home/usuario/Documentos/J-AXON-QA/secrets/runtime:/run/secrets/backend:ro
+      - /home/usuario/Documentos/J-AXON-QA/data/documents:/var/lib/jaxon/documents
+      - /home/usuario/Documentos/J-AXON-QA/data/sftpgo/mailboxes:/srv/sftpgo
+    networks:
+      - qa-web
+      - qa-data
+      - qa-sftp-control
+
+  frontend:
+    image: ghcr.io/j-axon-platform/frontend@sha256:7e8a139895294bf67384a5c7a7195aacaa5df74eb489087a7deb3dce01dfdaa8
+    depends_on:
+      backend:
+        condition: service_started
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700
+    networks:
+      - qa-web
+
+  proxy:
+    image: docker.io/nginx/nginx-unprivileged@sha256:742ee8a83a441684561dc146ee89f7cce9d5f836d2e4ada0b890309dd94bbf77
+    user: "101:101"
+    depends_on:
+      backend:
+        condition: service_started
+      frontend:
+        condition: service_started
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,uid=101,gid=101,mode=0700
+    ports:
+      - target: 8443
+        published: "443"
+        host_ip: 127.0.0.1
+        protocol: tcp
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - /home/usuario/Documentos/J-AXON-QA/secrets/tls:/run/tls:ro
+    networks:
+      - qa-web
+
+networks:
+  qa-edge:
+    name: jaxon-qa-local-001-edge
+  qa-web:
+    name: jaxon-qa-local-001-web
+  qa-data:
+    name: jaxon-qa-local-001-data
+    internal: true
+  qa-sftp-control:
+    name: jaxon-qa-local-001-sftp-control
+    internal: true

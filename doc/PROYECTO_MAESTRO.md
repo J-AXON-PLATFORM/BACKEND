@@ -3,8 +3,8 @@
 > **Clasificación:** OBLIGATORIO  
 > **Versión del framework:** 1.0.0  
 > **Proyecto:** J-AXON  
-> **Revisión de continuidad:** CKP-JAXON-005 | cierre verificado de `OLA7-SC-002a`, 2026-11-29
-> **Estado documental:** baseline v1 `DESIGN_READY`; OLA 6 funcionalmente cerrada; n8n `DIFERIDO_CONDICIONAL`; bundles Python e imágenes runtime backend/frontend publicados de forma inmutable en Development con SBOM y provenance; `PRODUCTION_READY = NO`.
+> **Revisión de continuidad:** CKP-JAXON-005 | `OLA7-QA-001a` Fase B verificada localmente, 2026-11-30
+> **Estado documental:** baseline v1 `DESIGN_READY`; OLA 6 funcionalmente cerrada; n8n `DIFERIDO_CONDICIONAL`; baseline QA persistente desplegada y verificada localmente por digest, pendiente de integración remota de Fase B; `PRODUCTION_READY = NO`.
 > **Regla:** Los acuerdos aprobados son diseño/forma de trabajo, no evidencia de implementación. Los campos que siguen `POR_DECIDIR` no deben inventarse.
 
 Para continuidad leer, en este orden: [REGISTRO_ACUERDOS_JAXON.md](docs/00-gobierno/REGISTRO_ACUERDOS_JAXON.md), [TRABAJO_ACTUAL.md](docs/16-contexto/TRABAJO_ACTUAL.md), este `PROYECTO_MAESTRO.md` y [PENDIENTES_JAXON.md](docs/16-contexto/PENDIENTES_JAXON.md). El checkpoint conversacional se distribuye aparte del framework como `CHECKPOINT_JAXON_CKP_005.md`.
@@ -22,9 +22,9 @@ Para continuidad leer, en este orden: [REGISTRO_ACUERDOS_JAXON.md](docs/00-gobie
 - Ubicación de documentación general: `backend/doc/`.
 - Perfil documental: `ESTANDAR`.
 - Responsable de aprobar decisiones significativas: usuario promotor de J-AXON; identidad formal `POR_DECIDIR`.
-- Fecha de última revisión de continuidad: 2026-11-29.
+- Fecha de última revisión de continuidad: 2026-11-30.
 - Refinamiento aprobado hasta: **Lote 54**. Lotes 49--54 consolidan Support, Inventory, Collector tasks, Audit/Reporting, contratos/eventos internos y readiness. **No existe próximo lote de refinamiento funcional planificado antes de implementación**; cualquier implementación requiere autorización expresa.
-- Estado funcional: Identity, Inventory y Agent/Collector autorizados, Support hasta lifecycle terminal, Discovery hasta creación/vínculo `INCORPORATED`, OLA 5, Audit, Reporting v1 y la primera vertical Automation `OLA6-AUT-001a` están integrados y verificados. OLA 6 queda funcionalmente cerrada por `AC-JAXON-106`; OLA 7 dispone de packaging/publicación Development para los programas Python y de imágenes runtime inmutables backend/frontend. n8n y otros triggers, reglas, acciones y canales permanecen fuera, y n8n está `DIFERIDO_CONDICIONAL`.
+- Estado funcional: Identity, Inventory y Agent/Collector autorizados, Support hasta lifecycle terminal, Discovery hasta creación/vínculo `INCORPORATED`, OLA 5, Audit, Reporting v1 y la primera vertical Automation `OLA6-AUT-001a` están integrados y verificados. OLA 6 queda funcionalmente cerrada por `AC-JAXON-106`; OLA 7 dispone de bundles Python e imágenes runtime inmutables, imágenes genéricas PostgreSQL/pgvector y SFTPGo, y una baseline QA local persistente verificada pendiente de integrar su Fase B. n8n permanece `DIFERIDO_CONDICIONAL`.
 
 ## 1. Identidad
 
@@ -586,7 +586,7 @@ Capacidad de 1000 Agents, tuning DB/JVM/pools, thresholds adicionales, hardware 
 1. **`OLA7-PKG-001a` completado:** packaging Linux x86_64 `onedir` separado de Agent y Discovery Executor en `automation-collector`.
 2. **`OLA7-SC-001a` completado:** publicación Development inmutable de los paquetes Python, SBOM CycloneDX, provenance y base para promoción futura por los mismos bytes/digests.
 3. **`OLA7-SC-002a` completado:** imágenes runtime backend/frontend Development inmutables en GHCR, SBOM CycloneDX, provenance y base para promoción futura por digest.
-4. **QA y despliegue seguro:** topología QA, proxy/TLS/DNS/secrets ficticios o protegidos, instalación/upgrade/smoke/rollback.
+4. **QA y despliegue seguro:** Fase A integrada; Fase B localmente verificada con Nginx no-root, TLS/CA de laboratorio, secretos protegidos, instalación/migración/seed/E2E, restart/redeploy/upgrade/rollback/roll-forward/reset/reinstalación e inventario atómico; integración remota pendiente.
 5. **Protección de datos y DR:** base backup+WAL/PITR, documentos, cifrado, copia fuera de dominio y restore integral.
 6. **Observabilidad y operación:** stack, dashboards, alertas, runbooks y owners.
 7. **Evidencia de release:** regresión cross-browser, seguridad, resiliencia, carga/capacidad/soak y drill RTO/RPO.
@@ -624,6 +624,15 @@ Resultado verificado de `OLA7-SC-002a` bajo `AC-JAXON-109`:
 - **Supply chain:** SBOM CycloneDX y provenance con `actions/attest@v4.1.0` fijada; attestations backend `73740823`/`73740845` y frontend `73743530`/`73743545`, verificadas contra workflow y source digest.
 - **Evidencia remota:** `BACKEND#78`, squash `606271d6b63eb89a4d7ca5048646d6d19fd121cf`, runs `46284566039`/`46287068485`; `FRONTEND#38`, squash `dc069e9189fdefc49f7b331bbe25749c0616a3e7`, runs `46290430950`/`46290784817`; todos verdes en primer intento y ramas técnicas eliminadas.
 - **Visibilidad/alcance:** ambos Packages GHCR son `private`; no se cambió visibilidad o retención. No se publicaron fixtures, stages, caches, dumps, Maven, `latest`, QA/Production, Releases, tags Git, environments o deployments.
+
+Resultado local verificado de `OLA7-QA-001a` bajo `AC-JAXON-110`:
+
+- **Fase A integrada:** `BACKEND#80`, squash `7458b5ea9306704ebb90e4f40752494413f137be`, runs verdes `46313765454`/`46317227087`; PostgreSQL 18.6+pgvector 0.8.6 y SFTPGo 2.7.6 publicados por digest con SBOM y provenance.
+- **Topología Fase B:** instalación `jaxon-qa-local-001` en `/home/usuario/Documentos/J-AXON-QA`; HTTPS `127.0.0.1:443`, SFTP `127.0.0.1:2022`, Nginx estable no-root por digest, datos/control internos y ningún otro puerto publicado.
+- **Seguridad/configuración:** secretos externos por archivo y `configtree`/`_FILE`, CA de laboratorio explícita, Flyway aislado con 49 migraciones y ocho schemas, `jaxon_runtime` sin CREATE/ALTER/DROP, imágenes sin rebuild y assets Python por SHA-256/attestation.
+- **Correctivo Python consumido:** `AUTOMATION-COLLECTOR#16`, squash `1246445847ad6834e6724346c2a606ddd673c839`, runs verdes `46339270262`/`46339401044`; corrige únicamente el desvío multiprocessing PyInstaller y publica la prerelease inmutable exacta consumida por QA.
+- **E2E/drills locales:** Identity/roles, Inventory, Agent/SFTP, snapshot/Collector/SSE, task/Result, Discovery loopback, Support, Automation/notificaciones, Audit/Reporting y AI 503; restart/persistencia, redeploy, upgrade, rollback compatible, roll-forward, reset negativo/dry-run/completo y reinstalación limpia.
+- **Estado:** Fase B pendiente de su único Pull Request backend, CI, squash, verificación post-merge y eliminación de rama. No acredita Production readiness.
 
 ## 21. Reglas para IA
 

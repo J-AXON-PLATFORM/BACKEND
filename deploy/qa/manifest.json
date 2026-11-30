@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0",
+  "environment": "qa",
+  "installationId": "jaxon-qa-local-001",
+  "platform": "linux/amd64",
+  "images": {
+    "backend": {
+      "reference": "ghcr.io/j-axon-platform/backend@sha256:7bd471a71bbc3ed636e940de678b80facc9df44dde7b985ab02d86be2f21c932",
+      "sourceCommit": "606271d6b63eb89a4d7ca5048646d6d19fd121cf"
+    },
+    "frontend": {
+      "reference": "ghcr.io/j-axon-platform/frontend@sha256:7e8a139895294bf67384a5c7a7195aacaa5df74eb489087a7deb3dce01dfdaa8",
+      "sourceCommit": "dc069e9189fdefc49f7b331bbe25749c0616a3e7"
+    },
+    "postgres": {
+      "reference": "ghcr.io/j-axon-platform/postgres-pgvector@sha256:3c15e56d7b91e4008bb79c6acb21120746a111f09e8bb35a5435c6990119b158",
+      "sourceCommit": "7458b5ea9306704ebb90e4f40752494413f137be"
+    },
+    "sftpgo": {
+      "reference": "ghcr.io/j-axon-platform/sftpgo@sha256:f4e5367538b49cbc95a2a894639eb8b395f1b2de0255949764661d7eeedae404",
+      "sourceCommit": "7458b5ea9306704ebb90e4f40752494413f137be"
+    },
+    "proxy": {
+      "reference": "docker.io/nginx/nginx-unprivileged@sha256:742ee8a83a441684561dc146ee89f7cce9d5f836d2e4ada0b890309dd94bbf77",
+      "version": "1.30.8-alpine-slim",
+      "license": "Apache-2.0",
+      "source": "https://github.com/nginx/docker-nginx-unprivileged",
+      "securityScan": {
+        "scanner": "aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa",
+        "scannedAt": "2026-11-30",
+        "critical": 0,
+        "high": 0,
+        "medium": 1
+      }
+    }
+  },
+  "pythonRelease": {
+    "repository": "J-AXON-PLATFORM/AUTOMATION-COLLECTOR",
+    "release": "automation-collector-dev-1246445847ad6834e6724346c2a606ddd673c839",
+    "sourceCommit": "1246445847ad6834e6724346c2a606ddd673c839",
+    "assets": {
+      "SHA256SUMS": "fc83a3cece60e22b12189f44964e7dd14351d19acabcc861f96a57948a8d0b28",
+      "jaxon-agent-linux-x86_64.cdx.json": "c090fe248802640268b8fb5a85ea045a4545a06e6808f0f5d0e50c4150aa2716",
+      "jaxon-agent-linux-x86_64.manifest.json": "7988cfdb1f38f1203ea1b833fc06d825217c72afa63c38736baebdab46ab9ce4",
+      "jaxon-agent-linux-x86_64.tar.gz": "08d55a909e4d2f062fed0958831e9f4414e183a28706e390f9150d383b963f3c",
+      "jaxon-discovery-executor-linux-x86_64.cdx.json": "c0b713f7aab04bc37b89076b8786b1d80b470acd07bef29b03d5fa16d0de131f",
+      "jaxon-discovery-executor-linux-x86_64.manifest.json": "2c114b4b74b73cf2d7a4231d412e92b7e9dd0244017f52fe300ef65e7d228c28",
+      "jaxon-discovery-executor-linux-x86_64.tar.gz": "8e26f2cef51a2b1166a9d7c3af48c67dd5c6c4e9407725ebd41099f41f891422",
+      "release-manifest.json": "3154e56984fcfcf331ee216a8173f5a7a9c87285d43e9b6089f3002771896a1c"
+    }
+  },
+  "contracts": {
+    "openapi": "8.5",
+    "agent": "1.0",
+    "discoveryJob": "1.0",
+    "discoveryResult": "1.0"
+  }
+}
