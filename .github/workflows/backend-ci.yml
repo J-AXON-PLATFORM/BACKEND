@@ -95,6 +95,10 @@ jobs:
     needs: classify
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    permissions:
+      actions: read
+      contents: read
+      packages: read
     env:
       CI_LEVEL: ${{ needs.classify.outputs.level }}
     steps:
@@ -334,9 +338,19 @@ jobs:
         if: env.CI_LEVEL == 'PLATFORM_FULL'
         run: ./scripts/verify-postgresql-backup-restore.sh jaxon-postgres-pgvector-test:18.6-0.8.6 jaxon-backend:ci
 
+      - name: Authenticate local DR dependencies
+        if: env.CI_LEVEL == 'PLATFORM_FULL'
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: printf '%s' "${GHCR_TOKEN}" | docker login ghcr.io --username "${GITHUB_ACTOR}" --password-stdin
+
       - name: Verify isolated local DR mechanics
         if: env.CI_LEVEL == 'PLATFORM_FULL'
         run: ./deploy/qa/dr/verify-local-dr.sh
+
+      - name: Clear local DR registry credentials
+        if: ${{ always() && env.CI_LEVEL == 'PLATFORM_FULL' }}
+        run: docker logout ghcr.io
 
       - name: Scan backend container
         if: >-
