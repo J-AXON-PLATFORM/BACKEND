@@ -1,11 +1,25 @@
 # Historial de cambios
 
-# Baseline QA persistente -- AC-JAXON-110, 2026-11-30
+## Mecánica local de recuperación QA -- AC-JAXON-111, 2026-11-30
+
+`OLA7-DR-001a` añade un harness sintético aislado con pgBackRest 2.60.1,
+PostgreSQL 18.6/pgvector 0.8.6, WAL/PITR nombrado, restic 0.20.0, manifiesto
+coordinado y restores separados. Verifica integridad y rechaza contraseña
+incorrecta, alteración, destinos no vacíos y WAL ausente. No accede a QA activa.
+
+La prueba queda limitada al mismo computador y dominio de fallo, con mínimo
+20 GiB libres y presupuesto temporal máximo de 8 GiB. Copia externa, scheduling,
+retención real, restore representativo y RPO/RTO permanecen pendientes.
+`PRODUCTION_READY = NO`.
+
+---
+
+## Baseline QA persistente -- AC-JAXON-110, 2026-11-30
 
 - Fase A integrada mediante `BACKEND#80`, squash `7458b5ea9306704ebb90e4f40752494413f137be`, con PostgreSQL/pgvector y SFTPGo genéricos publicados por digest.
 - Fase B implementa bajo `deploy/qa/` instalación local persistente, Nginx no-root, TLS/secretos, Flyway aislado, runtime sin DDL, assets atestiguados, seed/E2E, drills e inventario.
 - El correctivo prerequisite `AUTOMATION-COLLECTOR#16`, squash `1246445847ad6834e6724346c2a606ddd673c839`, cerró el arranque multiprocessing del bundle Agent congelado y publicó ocho assets inmutables nuevos.
-- QA quedó desplegado, reseteado, reinstalado y verificado localmente; Fase B permanece pendiente de integración remota. `PRODUCTION_READY = NO`.
+- QA quedó desplegado, reseteado, reinstalado y verificado; Fase B se integró mediante `BACKEND#81`, squash `53b2bceb9adb0cb702e2ea6883f8f41bd6f1e2f6`, con runs verdes `46428986894`/`46523354433`. `PRODUCTION_READY = NO`.
 
 ## Imágenes runtime Development backend/frontend -- AC-JAXON-109, 2026-11-29
 

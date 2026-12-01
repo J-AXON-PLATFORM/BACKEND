@@ -625,14 +625,23 @@ Resultado verificado de `OLA7-SC-002a` bajo `AC-JAXON-109`:
 - **Evidencia remota:** `BACKEND#78`, squash `606271d6b63eb89a4d7ca5048646d6d19fd121cf`, runs `46284566039`/`46287068485`; `FRONTEND#38`, squash `dc069e9189fdefc49f7b331bbe25749c0616a3e7`, runs `46290430950`/`46290784817`; todos verdes en primer intento y ramas técnicas eliminadas.
 - **Visibilidad/alcance:** ambos Packages GHCR son `private`; no se cambió visibilidad o retención. No se publicaron fixtures, stages, caches, dumps, Maven, `latest`, QA/Production, Releases, tags Git, environments o deployments.
 
-Resultado local verificado de `OLA7-QA-001a` bajo `AC-JAXON-110`:
+Resultado verificado de `OLA7-QA-001a` bajo `AC-JAXON-110`:
 
 - **Fase A integrada:** `BACKEND#80`, squash `7458b5ea9306704ebb90e4f40752494413f137be`, runs verdes `46313765454`/`46317227087`; PostgreSQL 18.6+pgvector 0.8.6 y SFTPGo 2.7.6 publicados por digest con SBOM y provenance.
 - **Topología Fase B:** instalación `jaxon-qa-local-001` en `/home/usuario/Documentos/J-AXON-QA`; HTTPS `127.0.0.1:443`, SFTP `127.0.0.1:2022`, Nginx estable no-root por digest, datos/control internos y ningún otro puerto publicado.
 - **Seguridad/configuración:** secretos externos por archivo y `configtree`/`_FILE`, CA de laboratorio explícita, Flyway aislado con 49 migraciones y ocho schemas, `jaxon_runtime` sin CREATE/ALTER/DROP, imágenes sin rebuild y assets Python por SHA-256/attestation.
 - **Correctivo Python consumido:** `AUTOMATION-COLLECTOR#16`, squash `1246445847ad6834e6724346c2a606ddd673c839`, runs verdes `46339270262`/`46339401044`; corrige únicamente el desvío multiprocessing PyInstaller y publica la prerelease inmutable exacta consumida por QA.
 - **E2E/drills locales:** Identity/roles, Inventory, Agent/SFTP, snapshot/Collector/SSE, task/Result, Discovery loopback, Support, Automation/notificaciones, Audit/Reporting y AI 503; restart/persistencia, redeploy, upgrade, rollback compatible, roll-forward, reset negativo/dry-run/completo y reinstalación limpia.
-- **Estado:** Fase B pendiente de su único Pull Request backend, CI, squash, verificación post-merge y eliminación de rama. No acredita Production readiness.
+- **Cierre Fase B:** `BACKEND#81`, squash `53b2bceb9adb0cb702e2ea6883f8f41bd6f1e2f6`, runs verdes `46428986894`/`46523354433`; rama eliminada y QA persistente verificada. No acredita Production readiness.
+
+Resultado local verificado de `OLA7-DR-001a` bajo `AC-JAXON-111`:
+
+- **Objetivo:** validar protección/recuperación local acotada sin leer ni modificar la instalación QA activa.
+- **PostgreSQL:** pgBackRest 2.60.1 desde fuente oficial con SHA-256 fijado, repositorio AES-256-CBC, backup físico, WAL y PITR nombrado sobre PostgreSQL 18.6/pgvector 0.8.6.
+- **Filesystem:** restic 0.20.0 por digest, repositorio cifrado y categorías cerradas de documentos, estado/buzones SFTPGo, inventarios y evidencia.
+- **Coordinación:** manifiesto atómico cerrado con hashes, backup label, LSN/timeline/WAL, snapshot/tree restic e inventario.
+- **Verificación local:** restore aislado exacto y negativos de contraseña, alteración, destinos no vacíos y WAL ausente; ambos scans Trivy sin HIGH/CRITICAL; presupuesto temporal máximo 8 GiB y mínimo 20 GiB libres.
+- **Limitación:** misma máquina/dominio de fallo, sin copia externa, scheduling, retención real, segundo NVMe o drill representativo; no demuestra RPO/RTO ni Production readiness. Integración remota pendiente del único PR backend.
 
 ## 21. Reglas para IA
 

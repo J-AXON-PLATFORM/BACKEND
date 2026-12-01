@@ -46,7 +46,7 @@ Si la respuesta es no, no cargarlo.
 
 ## Instancia J-AXON -- ruta inmediata CKP-JAXON-005
 
-Estado: baseline `DESIGN_READY`; Lotes 30--54 y AC-JAXON-059..110 aprobados; OLA 6 está funcionalmente cerrada, n8n permanece `DIFERIDO_CONDICIONAL` y `OLA7-QA-001a` tiene Fase A integrada y Fase B localmente desplegada/verificada, pendiente de integración backend. `PRODUCTION_READY = NO`.
+Estado: baseline `DESIGN_READY`; Lotes 30--54 y AC-JAXON-059..111 aprobados; OLA 6 está funcionalmente cerrada, n8n permanece `DIFERIDO_CONDICIONAL`, `OLA7-QA-001a` está integrada/verificada y `OLA7-DR-001a` tiene su mecánica local verificada, pendiente de integración backend. `PRODUCTION_READY = NO`.
 
 Estado remoto histórico verificado el 2026-10-07: la organización oficial nueva `J-AXON-PLATFORM` contiene los repositorios privados `BACKEND`, `FRONTEND` y `AUTOMATION-COLLECTOR`, correspondientes a los nombres lógicos canónicos `backend`, `frontend` y `automation-collector`; `backend` fue inicializado y publicado mediante `TEC-GIT-001C`.
 
@@ -58,7 +58,7 @@ Estado frontend verificado el 2026-10-08: `FRONTEND` fue publicado con `main` y 
 
 Estado Python verificado el 2026-10-08: `AUTOMATION-COLLECTOR` fue publicado con `main` y `develop`; contiene una fundación Python 3.14.8/uv 0.12.24 con Agent y Discovery Executor separados, sin SFTP o discovery funcional. `Python CI` fue integrado en `develop` mediante el Pull Request `#1` y squash `a040c5fba34fae22903088b82191e8355deaab26`; los runs de PR `37852626079` y post-merge `37852683236` quedaron verdes, incluida la auditoría sin vulnerabilidades conocidas. No se crearon Issues, Projects, rulesets, tags, releases, Packages, artefactos publicados o despliegues.
 
-Los bloques técnicos de OLA 0 fueron completados. Identity, Inventory, Agent/Collector autorizado, Support hasta lifecycle terminal, Discovery hasta creación de activo desde dispositivo, AI hasta deshabilitación de fuentes, Auditoría hasta AI 2.0, Reporting v1 y la primera regla Automation/notificación in-app sobre OpenAPI 8.5 están integrados. OLA 6 está funcionalmente cerrada; n8n no está implementado y queda `DIFERIDO_CONDICIONAL`. OLA 7 completó `OLA7-PKG-001a`, `OLA7-SC-001a`, `OLA7-SC-002a` y Fase A de `OLA7-QA-001a`; Fase B está verificada localmente. Production y cualquier bloque posterior requieren nueva delimitación y autorización expresa.
+Los bloques técnicos de OLA 0 fueron completados. Identity, Inventory, Agent/Collector autorizado, Support hasta lifecycle terminal, Discovery hasta creación de activo desde dispositivo, AI hasta deshabilitación de fuentes, Auditoría hasta AI 2.0, Reporting v1 y la primera regla Automation/notificación in-app sobre OpenAPI 8.5 están integrados. OLA 6 está funcionalmente cerrada; n8n no está implementado y queda `DIFERIDO_CONDICIONAL`. OLA 7 completó `OLA7-PKG-001a`, `OLA7-SC-001a`, `OLA7-SC-002a` y `OLA7-QA-001a`; `OLA7-DR-001a` está verificada localmente y pendiente de integración. Production y cualquier bloque posterior requieren nueva delimitación y autorización expresa.
 
 - `docs/12-agil/GESTION_BACKLOG.md`, `docs/12-agil/GUIAS_TAREAS.md` y `docs/12-agil/FLUJO_KANBAN.md`;
 - los documentos específicos de plataforma, arquitectura, contratos, datos, seguridad y pruebas capaces de delimitar el incremento;

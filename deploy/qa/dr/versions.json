@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0",
+  "platform": "linux/amd64",
+  "postgresPgvectorImage": "ghcr.io/j-axon-platform/postgres-pgvector@sha256:3c15e56d7b91e4008bb79c6acb21120746a111f09e8bb35a5435c6990119b158",
+  "postgresVersion": "18.6",
+  "pgvectorVersion": "0.8.6",
+  "pgBackRest": {
+    "version": "2.60.1",
+    "source": "https://github.com/pgbackrest/pgbackrest/releases/download/release/2.60.1/pgbackrest-2.60.1.tar.gz",
+    "sha256": "c6d8190fee982f0febdd2ca5ca112f83b4b0905ef9949e9cf64a46a6cc138026"
+  },
+  "restic": {
+    "version": "0.20.0",
+    "image": "docker.io/restic/restic@sha256:c6d6b4616e3980854c0cbb929c8a063549d5b61ee5ba422c0a4d3c3724b6ca91"
+  },
+  "trivy": {
+    "version": "0.75.0",
+    "image": "aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa"
+  }
+}

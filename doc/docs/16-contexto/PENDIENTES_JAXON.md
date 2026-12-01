@@ -144,12 +144,12 @@ Estas capacidades requieren implementación o cambio de alcance explícito antes
 1. `OLA7-PKG-001a` completado: PyInstaller `onedir` Linux x86_64 para ambos programas Python, contratos incluidos, manifests/checksums y smoke desde bundle.
 2. `OLA7-SC-001a` completado: publicación Development inmutable, ocho assets, SBOM CycloneDX, SHA-256 y provenance; la promoción futura reutilizará los mismos bytes/digests.
 3. `OLA7-SC-002a` completado: imágenes runtime backend/frontend Development en GHCR por digest, SBOM CycloneDX y provenance.
-4. `OLA7-QA-001a`: Fase A integrada y verificada; Fase B desplegada y verificada localmente con instalación/upgrade/rollback/reset/E2E, pendiente de integración backend y cierre final.
-5. Protección de datos, WAL/PITR y DR.
+4. `OLA7-QA-001a` completado: Fases A/B integradas y verificadas; `BACKEND#80`/`#81`.
+5. `OLA7-DR-001a`: mecánica local sintética pgBackRest/restic/manifiesto y restore aislado verificada, pendiente de integración backend; copia externa y restore representativo continúan pendientes.
 6. Observabilidad, alertas y runbooks.
 7. Evidencia de seguridad, resiliencia, capacidad, soak y RTO/RPO.
 
-Los tres primeros bloques no incluyeron daemon/servicio, nuevas capacidades, otros sistemas operativos, promoción efectiva, QA o Production. El bloque 4 fue autorizado por `AC-JAXON-110`; los bloques 5--7 permanecen sin autorización.
+Los tres primeros bloques no incluyeron daemon/servicio, nuevas capacidades, otros sistemas operativos, promoción efectiva, QA o Production. El bloque 4 fue completado bajo `AC-JAXON-110`; el corte local acotado del bloque 5 está autorizado por `AC-JAXON-111`. Su operación sobre QA activa, copia externa y los bloques 6--7 permanecen sin autorización.
 
 ## Producto/organización todavía abierto
 
@@ -182,10 +182,10 @@ Los tres primeros bloques no incluyeron daemon/servicio, nuevas capacidades, otr
 - La baseline de `TEC-OPS-005a`/`TEC-OPS-006a` crea dumps custom y manifests verificables, restaura únicamente sobre un destino vacío y separado, y prueba escenarios positivos/negativos en recursos efímeros. Backup/DR Production continúa pendiente.
 - La baseline supply-chain final de OLA 0 usa `develop` como default branch sin cambiar el rol productivo de `main`; habilita Dependency Graph, Dependabot alerts y security updates agrupados; deshabilita version updates ordinarios; y añade Gitleaks bloqueante con historial completo y redacción a los tres jobs existentes. No habilita auto-merge, Secret Protection, CodeQL, SBOM, firma o publicación.
 - `TEC-QLT-006a` cerró `BACKEND#41` y no requiere acción remota adicional. La corrección documental retrospectiva queda incluida en el alcance backend de `OLA3-SUP-005a`.
-- Las autorizaciones anteriores fueron consumidas. `AC-JAXON-110` cubre únicamente la integración y cierre de Fase B de `OLA7-QA-001a`; la excepción `AUTOMATION-COLLECTOR#16` fue consumida y no habilita otros cambios Python. No operar Issues/Projects, crear workflows, rulesets, branch protection, Secret Scanning, nuevas tags/releases/imágenes/artefactos, ni desplegar fuera de este alcance.
+- Las autorizaciones anteriores fueron consumidas. `AC-JAXON-111` cubre únicamente la integración y cierre de `OLA7-DR-001a` en backend; la excepción `AUTOMATION-COLLECTOR#16` fue consumida y no habilita otros cambios Python. No operar Issues/Projects, crear workflows, rulesets, branch protection, Secret Scanning, nuevas tags/releases/imágenes/artefactos, ni desplegar fuera de este alcance.
 - No asumir autorización general para nuevas tareas de implementación a partir de los incrementos ya verificados; cada incremento requiere alcance concreto.
-- Siguiente paso remoto pendiente: validar, integrar y verificar el único Pull Request backend Fase B de `AC-JAXON-110`; comprobar presupuesto Actions antes del único push y confirmar que el gating no publica imágenes.
-- Próxima acción posterior: actualizar `AGENTS.md` local y emitir el reporte final autorizado únicamente tras post-merge, eliminación de rama y limpieza de los tres repositorios. No existe autorización para el siguiente incremento.
+- Siguiente paso remoto pendiente: validar, integrar y verificar el único Pull Request backend de `AC-JAXON-111`; comprobar presupuesto Actions antes del único push y confirmar que el gating no publica imágenes.
+- Próxima acción posterior: emitir el reporte final autorizado únicamente tras post-merge, eliminación de rama y limpieza de los tres repositorios. No existe autorización para el siguiente incremento.
 - La primera vertical E2E ya fue alcanzada mediante incrementos autorizados; la continuación mantiene el mismo enfoque incremental y no implementa “todo J-AXON de una vez”.
 
 ## Reglas de continuidad
