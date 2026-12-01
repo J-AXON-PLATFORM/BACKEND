@@ -75,6 +75,21 @@ allowed only when the previous binary is compatible with the current schema.
 Otherwise roll forward. A same-host QA checkpoint is not DR, WAL/PITR, or a
 Production backup.
 
+## Local DR mechanics
+
+`OLA7-DR-001a` adds an isolated synthetic verifier for pgBackRest physical
+backup/WAL/PITR, restic filesystem backup and a coordinated recovery manifest.
+It deliberately does not attach to this active QA installation:
+
+```bash
+./deploy/qa/dr/verify-local-dr.sh
+```
+
+See [`dr/RUNBOOK.md`](dr/RUNBOOK.md) for its exact scope and negative cases.
+The result remains on the same computer and failure domain, so it is not an
+external copy, does not protect against total host loss and does not prove
+Production RPO/RTO.
+
 ## Reset
 
 Preview is always available:

@@ -2,7 +2,7 @@
 
 > **Clasificación:** CONDICIONAL  
 > **Instancia J-AXON:** CKP-JAXON-005 | 2026-09-29.  
-> **Estado:** política Production aprobada; baseline lógica PostgreSQL verificada en entorno aislado; RPO/RTO y recuperación Production siguen sin verificar.
+> **Estado:** política Production aprobada; baseline lógica y mecánica local física/WAL/filesystem verificadas en entornos sintéticos aislados; copia externa, restore representativo, RPO/RTO y recuperación Production siguen sin verificar.
 
 ## Propósito
 
@@ -27,6 +27,26 @@ Definir backups, restauración, RPO y RTO para J-AXON Production sin confundir b
 - `scripts/verify-postgresql-backup-restore.sh` crea origen y destino PostgreSQL efímeros aislados, aplica Flyway, incorpora datos sintéticos, verifica la restauración y ejecuta casos negativos de integridad, formato, permisos, sobrescritura, destino y fallos de herramientas.
 
 Esta baseline no implementa ni sustituye base backup, archivado WAL/PITR, cifrado, almacenamiento externo, scheduling, rotación, retención, backup documental, operación Production o demostración de RPO/RTO.
+
+## Baseline física y filesystem local
+
+`OLA7-DR-001a` añade bajo `deploy/qa/dr/` una prueba aislada y reproducible:
+
+- pgBackRest 2.60.1, compilado desde fuente oficial con SHA-256 fijado, realiza
+  backup físico cifrado, archivado continuo de WAL y PITR a un recovery point
+  nombrado sobre PostgreSQL 18.6/pgvector 0.8.6;
+- restic 0.20.0 por digest realiza backup cifrado de las cinco categorías
+  autorizadas y lectura integral de packs;
+- el manifiesto coordinado registra identidades, hashes, backup label, LSN,
+  timeline, último WAL archivado, snapshot/tree restic e inventario;
+- restore PostgreSQL y filesystem se realizan solo en destinos vacíos,
+  separados y sintéticos, con comprobación exacta del estado anterior al punto.
+
+Esta baseline no sustituye la regresión lógica anterior. Tampoco opera sobre los
+datos o volúmenes de QA activa, aplica scheduling o retención real, ni crea una
+copia fuera del host. El dry run de restic modela 14 diarios/8 semanales/12
+mensuales sin borrar snapshots. Al compartir computador y almacenamiento
+primario, no protege frente a pérdida total del host y no acredita RPO/RTO.
 
 ## Documentos permanentes
 

@@ -73,6 +73,27 @@ Documentar:
 
 RTO/RPO no se consideran verificados hasta probar recuperación representativa.
 
+## Baseline local verificada
+
+`OLA7-DR-001a` implementa una regresión sintética y aislada para la mecánica de
+recuperación:
+
+- pgBackRest 2.60.1 crea y verifica un backup físico cifrado, archiva WAL y
+  recupera PostgreSQL 18.6/pgvector 0.8.6 hasta un recovery point nombrado;
+- restic 0.20.0 cifra, verifica y restaura documentos, estado/buzones SFTPGo,
+  inventarios y evidencia;
+- un manifiesto coordinado cerrado enlaza backup, WAL, snapshot restic,
+  inventario y hashes;
+- los casos negativos rechazan contraseña incorrecta, manifiesto alterado,
+  destinos no vacíos y WAL requerido ausente.
+
+El harness vive en `deploy/qa/dr/verify-local-dr.sh`, usa únicamente datos
+sintéticos y recursos Docker aislados y no toca la instalación QA activa. La
+copia permanece en el mismo computador y dominio de fallo: valida mecánica,
+pero no cubre pérdida del host, no es el drill representativo mensual/trimestral
+y no demuestra los objetivos Production de RPO/RTO. La copia externa y el
+restore representativo siguen pendientes.
+
 ## Evidencia
 
 Registrar fecha, versión/configuración, recovery point, resultado, tiempo real, archivos/hash verificados, fallos y acciones de mejora.
