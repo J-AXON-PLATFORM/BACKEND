@@ -92,3 +92,13 @@ resource and reports it.
 Do not manually point this verifier at active QA paths or volumes. A future
 operational backup of the active installation, external copy and representative
 restore require a separately authorized procedure and storage target.
+
+## Temporary restic scan exception
+
+The official `restic/restic` 0.20.0 image (pinned digest in `versions.json`)
+ships Alpine `libcrypto3`/`libssl3` 3.5.9-r0 with `CVE-2026-107494` and
+`CVE-2026-124709`. No corrected official image exists and the static Go
+`restic` binary does not link OpenSSL. `verify_restic_scan.py` accepts only
+that exact finding set for that exact digest, only for this local DR
+verification, until 2026-12-15 or until an official corrected image exists.
+Any other HIGH/CRITICAL finding fails. Not valid for Production.

@@ -11,7 +11,21 @@
   },
   "restic": {
     "version": "0.20.0",
-    "image": "docker.io/restic/restic@sha256:c6d6b4616e3980854c0cbb929c8a063549d5b61ee5ba422c0a4d3c3724b6ca91"
+    "image": "docker.io/restic/restic@sha256:c6d6b4616e3980854c0cbb929c8a063549d5b61ee5ba422c0a4d3c3724b6ca91",
+    "vulnerabilityException": {
+      "scope": "DR_LOCAL_VERIFICATION_ONLY",
+      "image": "docker.io/restic/restic@sha256:c6d6b4616e3980854c0cbb929c8a063549d5b61ee5ba422c0a4d3c3724b6ca91",
+      "allowedVulnerabilities": [
+        "CVE-2026-107494",
+        "CVE-2026-124709"
+      ],
+      "packages": [
+        "libcrypto3",
+        "libssl3"
+      ],
+      "expiresAt": "2026-12-15",
+      "policy": "Expires immediately when an official corrected restic image exists; any additional HIGH/CRITICAL finding blocks; not valid for Production."
+    }
   },
   "trivy": {
     "version": "0.75.0",

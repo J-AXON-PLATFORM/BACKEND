@@ -265,20 +265,35 @@ test "$(docker run --rm --entrypoint pgbackrest "${IMAGE}" version)" = "pgBackRe
   fail "unexpected restic version or platform"
 
 printf 'Scanning pgBackRest and restic images...\n'
-for scan_image in "${IMAGE}" "${RESTIC_IMAGE}"; do
-  docker run --rm \
-    --volume /var/run/docker.sock:/var/run/docker.sock \
-    --volume "${WORK_DIR}/trivy-cache:/root/.cache/trivy" \
-    "${TRIVY_IMAGE}" image \
-    --db-repository ghcr.io/aquasecurity/trivy-db:2 \
-    --db-repository public.ecr.aws/aquasecurity/trivy-db:2 \
-    --timeout 10m \
-    --exit-code 1 \
-    --severity HIGH,CRITICAL \
-    --scanners vuln \
-    --no-progress \
-    "${scan_image}"
-done
+docker run --rm \
+  --volume /var/run/docker.sock:/var/run/docker.sock \
+  --volume "${WORK_DIR}/trivy-cache:/root/.cache/trivy" \
+  "${TRIVY_IMAGE}" image \
+  --db-repository ghcr.io/aquasecurity/trivy-db:2 \
+  --db-repository public.ecr.aws/aquasecurity/trivy-db:2 \
+  --timeout 10m \
+  --exit-code 1 \
+  --severity HIGH,CRITICAL \
+  --scanners vuln \
+  --no-progress \
+  "${IMAGE}"
+# The official restic image is consumed by digest and cannot be patched; its
+# findings must match exactly the temporary exception in versions.json.
+docker run --rm \
+  --volume /var/run/docker.sock:/var/run/docker.sock \
+  --volume "${WORK_DIR}/trivy-cache:/root/.cache/trivy" \
+  "${TRIVY_IMAGE}" image \
+  --db-repository ghcr.io/aquasecurity/trivy-db:2 \
+  --db-repository public.ecr.aws/aquasecurity/trivy-db:2 \
+  --timeout 10m \
+  --severity HIGH,CRITICAL \
+  --scanners vuln \
+  --no-progress \
+  --format json \
+  --output /root/.cache/trivy/restic-report.json \
+  "${RESTIC_IMAGE}"
+python3 "${DR_DIR}/verify_restic_scan.py" "${WORK_DIR}/trivy-cache/restic-report.json" || \
+  fail "restic image findings are not the exact temporary exception"
 
 create_volume "${PGBACKREST_REPO}" 70 70
 create_volume "${PGBACKREST_CONFIG}" 70 70

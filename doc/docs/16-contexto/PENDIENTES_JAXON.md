@@ -146,7 +146,7 @@ Estas capacidades requieren implementación o cambio de alcance explícito antes
 3. `OLA7-SC-002a` completado: imágenes runtime backend/frontend Development en GHCR por digest, SBOM CycloneDX y provenance.
 4. `OLA7-QA-001a` completado: Fases A/B integradas y verificadas; `BACKEND#80`/`#81`.
 5. `OLA7-DR-001a` completado: mecánica local sintética pgBackRest/restic/manifiesto y restore aislado, integrada mediante `BACKEND#82`; copia externa y restore representativo continúan pendientes.
-6. `OLA7-OBS-001a`: plano QA local de observabilidad, dashboards, alertas y runbooks verificado localmente, pendiente de integración backend; canal externo de alertas, SLO, métricas de host/backup y logging de peticiones con `correlationId` en el backend continúan pendientes.
+6. `OLA7-OBS-001a`: plano QA local de observabilidad, dashboards, alertas y runbooks verificado localmente, pendiente de integración backend; canal externo de alertas, SLO, métricas de host/backup y logging de peticiones con `correlationId` en el backend continúan pendientes. La imagen PostgreSQL/pgvector publicada usada por QA tiene `CVE-2026-124709`/`CVE-2026-107494` en OpenSSL y requiere una tarea separada; la excepción restic de la verificación DR vence el 2026-12-15.
 7. Evidencia de seguridad, resiliencia, capacidad, soak y RTO/RPO.
 
 Los tres primeros bloques no incluyeron daemon/servicio, nuevas capacidades, otros sistemas operativos, promoción efectiva, QA o Production. El bloque 4 fue completado bajo `AC-JAXON-110`; el bloque 5 fue completado bajo `AC-JAXON-111` y el corte QA local del bloque 6 está autorizado por `AC-JAXON-112`. La operación DR sobre QA activa, copia externa, Production y el bloque 7 permanecen sin autorización.

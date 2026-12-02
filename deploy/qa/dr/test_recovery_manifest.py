@@ -109,5 +109,63 @@ class RecoveryManifestTest(unittest.TestCase):
             recovery_manifest.validate_manifest(altered)
 
 
+class ResticScanExceptionTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        path = Path(__file__).resolve().with_name("verify_restic_scan.py")
+        spec = importlib.util.spec_from_file_location("verify_restic_scan", path)
+        cls.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.module)
+        cls.versions = json.loads(
+            Path(__file__).resolve().with_name("versions.json").read_text(encoding="utf-8")
+        )
+
+    @staticmethod
+    def report(findings: list[tuple[str, str, str]]) -> dict:
+        return {
+            "Results": [
+                {
+                    "Vulnerabilities": [
+                        {"VulnerabilityID": cve, "Severity": sev, "PkgName": pkg}
+                        for cve, sev, pkg in findings
+                    ]
+                }
+            ]
+        }
+
+    def exact(self) -> list[tuple[str, str, str]]:
+        return [
+            (cve, "HIGH", pkg)
+            for cve in ("CVE-2026-107494", "CVE-2026-124709")
+            for pkg in ("libcrypto3", "libssl3")
+        ]
+
+    def test_exact_exception_is_accepted_before_expiry(self) -> None:
+        from datetime import date
+
+        self.module.verify(self.report(self.exact()), self.versions, date(2026, 12, 15))
+
+    def test_expired_additional_missing_critical_or_other_package_fail(self) -> None:
+        from datetime import date
+
+        today = date(2026, 12, 1)
+        cases = [
+            (self.exact(), date(2026, 12, 16)),
+            (self.exact() + [("CVE-2099-0001", "HIGH", "libssl3")], today),
+            (self.exact()[:2], today),
+            ([("CVE-2026-107494", "CRITICAL", "libssl3")] + self.exact()[1:], today),
+            (self.exact() + [("CVE-2026-124709", "HIGH", "musl")], today),
+        ]
+        for findings, when in cases:
+            with self.assertRaises(ValueError):
+                self.module.verify(self.report(findings), self.versions, when)
+
+    def test_exception_is_bound_to_pinned_digest_and_scope(self) -> None:
+        exception = self.versions["restic"]["vulnerabilityException"]
+        self.assertEqual(self.versions["restic"]["image"], exception["image"])
+        self.assertEqual("DR_LOCAL_VERIFICATION_ONLY", exception["scope"])
+        self.assertEqual("2026-12-15", exception["expiresAt"])
+
+
 if __name__ == "__main__":
     unittest.main()
