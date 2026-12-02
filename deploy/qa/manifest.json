@@ -34,6 +34,93 @@
       }
     }
   },
+  "observabilityImages": {
+    "grafana": {
+      "reference": "docker.io/grafana/grafana@sha256:fd6a6359b5a7c63b1ce9f27dbc12a7004f2e40e1d3a63673c649de00463de057",
+      "version": "13.3.2-ubuntu",
+      "license": "AGPL-3.0-only",
+      "source": "https://github.com/grafana/grafana",
+      "securityScan": {
+        "scanner": "aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa",
+        "scannedAt": "2026-12-01",
+        "critical": 0,
+        "high": 8,
+        "allowedVulnerabilities": [
+          "CVE-2026-111943",
+          "CVE-2026-137181",
+          "CVE-2026-21728",
+          "CVE-2026-28377",
+          "CVE-2026-78661",
+          "CVE-2026-78667",
+          "CVE-2026-78669",
+          "CVE-2026-97031"
+        ],
+        "exceptionExpiresAt": "2026-12-15",
+        "scope": "QA_LOCAL_ONLY"
+      }
+    },
+    "prometheus": {
+      "reference": "docker.io/prom/prometheus@sha256:89c1a644817e9ad70fa2af76c84898e327c1de7063735f962e8313b1e28672c3",
+      "version": "3.16.0",
+      "license": "Apache-2.0",
+      "source": "https://github.com/prometheus/prometheus",
+      "securityScan": {
+        "scanner": "aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa",
+        "scannedAt": "2026-12-01",
+        "critical": 0,
+        "high": 1,
+        "allowedVulnerabilities": [
+          "CVE-2026-78661"
+        ],
+        "exceptionExpiresAt": "2026-12-15",
+        "scope": "QA_LOCAL_ONLY"
+      }
+    },
+    "loki": {
+      "reference": "docker.io/grafana/loki@sha256:a553c31d41ebd82bc676c87835bbfd6d7625b5382d1884fe124fc81de01c3461",
+      "version": "3.7.11",
+      "license": "AGPL-3.0-only",
+      "source": "https://github.com/grafana/loki",
+      "securityScan": {
+        "scanner": "aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa",
+        "scannedAt": "2026-12-01",
+        "critical": 0,
+        "high": 0,
+        "allowedVulnerabilities": []
+      }
+    },
+    "tempo": {
+      "reference": "docker.io/grafana/tempo@sha256:24ded48437b982348fdb52d6353d6e0a6ea519e57b0517d6065d419112d4032c",
+      "version": "3.1.1",
+      "license": "AGPL-3.0-only",
+      "source": "https://github.com/grafana/tempo",
+      "securityScan": {
+        "scanner": "aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa",
+        "scannedAt": "2026-12-01",
+        "critical": 0,
+        "high": 2,
+        "allowedVulnerabilities": [
+          "CVE-2026-116587",
+          "CVE-2026-78661"
+        ],
+        "exceptionExpiresAt": "2026-12-15",
+        "scope": "QA_LOCAL_ONLY"
+      }
+    },
+    "alloy": {
+      "reference": "docker.io/grafana/alloy@sha256:f520f92be9ec37af83df426692d578411f039b0663e0456812c8f39015af8f8f",
+      "version": "1.22.0",
+      "license": "Apache-2.0",
+      "source": "https://github.com/grafana/alloy",
+      "securityScan": {
+        "scanner": "aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa",
+        "scannedAt": "2026-12-01",
+        "critical": 0,
+        "high": 0,
+        "allowedVulnerabilities": []
+      }
+    }
+  },
   "pythonRelease": {
     "repository": "J-AXON-PLATFORM/AUTOMATION-COLLECTOR",
     "release": "automation-collector-dev-1246445847ad6834e6724346c2a606ddd673c839",
@@ -54,5 +141,20 @@
     "agent": "1.0",
     "discoveryJob": "1.0",
     "discoveryResult": "1.0"
+  },
+  "observability": {
+    "scope": "QA_LOCAL_ONLY",
+    "retention": "14d",
+    "totalStorageLimitGiB": 21,
+    "grafanaLoopback": "127.0.0.1:3001",
+    "exceptionReviewDeadline": "2026-12-15",
+    "exceptionPolicy": "Expires immediately when an official corrected image exists; any additional HIGH/CRITICAL finding blocks.",
+    "configurationFiles": {
+      "deploy/qa/observability/compose.yaml": "70e04854fd1a3c08e103d708fc94e8d6638e2909312d5ea452332c29e89e4bde",
+      "deploy/qa/observability/grafana/grafana.ini": "5f81bcb11a417d0eb903431acb722bc18d28c3c9c4103497e5527cb264ac9d6c",
+      "deploy/qa/observability/prometheus/prometheus.yml": "6ec0950608974b9dfb07d6a60485c369156bd9334faefe8b8fe3d75fea07d8e1",
+      "deploy/qa/observability/tempo/config.yaml": "4803cbaddaf9d50cb8c989f93f50b68c4e1bc5fe82f7d56a210a582fd9995252",
+      "deploy/qa/observability/alloy/config.alloy": "1c916bab62c2f4c9af16032c06a8c66c7c4d502b662adfaf056f0152f2f36d54"
+    }
   }
 }

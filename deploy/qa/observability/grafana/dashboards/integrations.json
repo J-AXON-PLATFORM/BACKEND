@@ -1,0 +1,534 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "id": 1,
+      "title": "SFTP/Integration errors",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "loki",
+        "uid": "jaxon-loki"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({service=\"jaxon-backend\"} |~ \"(?i)(sftp|integration).*error\" [5m]))",
+          "queryType": "range",
+          "datasource": {
+            "type": "loki",
+            "uid": "jaxon-loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "SIN SEÑAL",
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "AI indexing jobs",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "jaxon-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (increase(jaxon_ai_indexing_jobs_total[1h]))",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "jaxon-prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "SIN SEÑAL",
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "AI retrieval duration",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "jaxon-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(jaxon_ai_retrieval_duration_seconds_sum[5m]) / clamp_min(rate(jaxon_ai_retrieval_duration_seconds_count[5m]), 1)",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "jaxon-prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "SIN SEÑAL",
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Automation outcomes",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "jaxon-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (increase(jaxon_automation_execution_total[1h]))",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "jaxon-prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "SIN SEÑAL",
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Audit dispatch",
+      "type": "timeseries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "jaxon-prometheus"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (increase(jaxon_identity_audit_dispatch_total[1h]))",
+          "legendFormat": "identity {{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "jaxon-prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (outcome) (increase(jaxon_inventory_audit_dispatch_total[1h]))",
+          "legendFormat": "inventory {{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "jaxon-prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "sum by (outcome) (increase(jaxon_collector_audit_dispatch_total[1h]))",
+          "legendFormat": "collector {{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "jaxon-prometheus"
+          }
+        },
+        {
+          "refId": "D",
+          "expr": "sum by (outcome) (increase(jaxon_discovery_audit_dispatch_total[1h]))",
+          "legendFormat": "discovery {{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "jaxon-prometheus"
+          }
+        },
+        {
+          "refId": "E",
+          "expr": "sum by (outcome) (increase(jaxon_support_audit_dispatch_total[1h]))",
+          "legendFormat": "support {{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "jaxon-prometheus"
+          }
+        },
+        {
+          "refId": "F",
+          "expr": "sum by (outcome) (increase(jaxon_ai_audit_dispatch_total[1h]))",
+          "legendFormat": "ai {{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "jaxon-prometheus"
+          }
+        },
+        {
+          "refId": "G",
+          "expr": "sum by (outcome) (increase(jaxon_automation_audit_dispatch_total[1h]))",
+          "legendFormat": "automation {{outcome}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "jaxon-prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "SIN SEÑAL",
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "DocumentStorage",
+      "type": "text",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 8
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "## SIN SEÑAL\nNo existe instrumentación autorizada para DocumentStorage."
+      }
+    },
+    {
+      "id": 7,
+      "title": "n8n",
+      "type": "text",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 16
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "## SIN SEÑAL\nn8n no está desplegado ni instrumentado en este corte."
+      }
+    },
+    {
+      "id": 8,
+      "title": "Integration logs",
+      "type": "logs",
+      "description": "",
+      "datasource": {
+        "type": "loki",
+        "uid": "jaxon-loki"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service=\"jaxon-backend\"} |~ \"(?i)(sftp|automation|index|retrieval|dispatch)\"",
+          "queryType": "range",
+          "datasource": {
+            "type": "loki",
+            "uid": "jaxon-loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "SIN SEÑAL",
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Integration traces",
+      "type": "traces",
+      "description": "",
+      "datasource": {
+        "type": "tempo",
+        "uid": "jaxon-tempo"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{ resource.service.name = \"jaxon-backend\" && span.http.route != nil }",
+          "legendFormat": "",
+          "datasource": {
+            "type": "tempo",
+            "uid": "jaxon-tempo"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "SIN SEÑAL",
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 42,
+  "tags": [
+    "jaxon",
+    "qa",
+    "provisioned"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "environment",
+        "type": "constant",
+        "query": "qa",
+        "current": {
+          "text": "qa",
+          "value": "qa"
+        },
+        "hide": 2
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Integrations",
+  "uid": "integrations",
+  "version": 1,
+  "weekStart": ""
+}

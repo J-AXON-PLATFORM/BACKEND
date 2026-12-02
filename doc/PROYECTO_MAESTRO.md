@@ -641,7 +641,16 @@ Resultado local verificado de `OLA7-DR-001a` bajo `AC-JAXON-111`:
 - **Filesystem:** restic 0.20.0 por digest, repositorio cifrado y categorías cerradas de documentos, estado/buzones SFTPGo, inventarios y evidencia.
 - **Coordinación:** manifiesto atómico cerrado con hashes, backup label, LSN/timeline/WAL, snapshot/tree restic e inventario.
 - **Verificación local:** restore aislado exacto y negativos de contraseña, alteración, destinos no vacíos y WAL ausente; ambos scans Trivy sin HIGH/CRITICAL; presupuesto temporal máximo 8 GiB y mínimo 20 GiB libres.
-- **Limitación:** misma máquina/dominio de fallo, sin copia externa, scheduling, retención real, segundo NVMe o drill representativo; no demuestra RPO/RTO ni Production readiness. Integración remota pendiente del único PR backend.
+- **Limitación:** misma máquina/dominio de fallo, sin copia externa, scheduling, retención real, segundo NVMe o drill representativo; no demuestra RPO/RTO ni Production readiness.
+- **Cierre:** `OLA7-DR-001a` quedó integrada mediante `BACKEND#82`, squash `3dcb19d94aac5f26de9beec957f52e0d8038ef0b`, con run de PR `46570279953` verde en su intento 2 (el intento 1 falló antes del gate DR por HTTP `618` de GitHub Releases al descargar `oasdiff`, sin cambio de código) y post-merge `46575641873` verde, ambos `PLATFORM_FULL`; publicaciones omitidas y rama eliminada.
+
+Resultado local verificado de `OLA7-OBS-001a` bajo `AC-JAXON-112`:
+
+- **Plano:** Grafana OSS 13.3.2, Prometheus 3.16.0, Loki 3.7.11, Tempo 3.1.1 y Alloy 1.22.0 por digest en Compose separado; solo Grafana en `127.0.0.1:3001`; red interna propia; sin Docker socket, PostgreSQL ni credenciales del core.
+- **Señales:** métricas Actuator, logs JSON rotados y limitados leídos read-only, trazas OTLP existentes con sampling 10 %; retención efectiva de 14 días probada en las tres señales.
+- **Uso:** cinco dashboards con `SIN SEÑAL` explícito, ocho alertas locales sobre métricas reales con runbook y ciclo de estados probado.
+- **Excepciones:** Grafana, Prometheus y Tempo con allowlists QA-only exactas que vencen el 2026-12-15; cualquier hallazgo adicional bloquea.
+- **Limitación:** sin canal externo de alerta, SLO, métricas de host/backup ni Production. Integración remota pendiente del único PR backend.
 
 ## 21. Reglas para IA
 

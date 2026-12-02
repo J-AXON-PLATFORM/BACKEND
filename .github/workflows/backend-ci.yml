@@ -33,6 +33,7 @@ jobs:
       backend_image: ${{ steps.classify.outputs.backend }}
       postgres_image: ${{ steps.classify.outputs.postgres }}
       sftpgo_image: ${{ steps.classify.outputs.sftpgo }}
+      observability: ${{ steps.classify.outputs.observability }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,6 +56,7 @@ jobs:
           case "${GITHUB_EVENT_NAME}" in
             workflow_dispatch)
               printf 'level=%s\n' "${DISPATCH_LEVEL:-PLATFORM_FULL}" >> "${GITHUB_OUTPUT}"
+              printf 'observability=true\n' >> "${GITHUB_OUTPUT}"
               : > "${changed_paths}"
               ./scripts/ci/image-change-plan.py "${changed_paths}"
               exit 0
@@ -68,6 +70,7 @@ jobs:
                 --jq '.[] | select(.merged_at != null and .base.ref == "develop") | .number')
               if (( ${#pr_numbers[@]} != 1 )); then
                 printf 'level=PLATFORM_FULL\n' >> "${GITHUB_OUTPUT}"
+                printf 'observability=true\n' >> "${GITHUB_OUTPUT}"
                 ./scripts/ci/image-change-plan.py --all
                 exit 0
               fi
@@ -75,6 +78,7 @@ jobs:
               merge_sha="$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${pr_number}" --jq '.merge_commit_sha')"
               if [[ "${merge_sha}" != "${GITHUB_SHA}" ]]; then
                 printf 'level=PLATFORM_FULL\n' >> "${GITHUB_OUTPUT}"
+                printf 'observability=true\n' >> "${GITHUB_OUTPUT}"
                 ./scripts/ci/image-change-plan.py --all
                 exit 0
               fi
@@ -83,11 +87,13 @@ jobs:
               ;;
             *)
               printf 'level=PLATFORM_FULL\n' >> "${GITHUB_OUTPUT}"
+              printf 'observability=true\n' >> "${GITHUB_OUTPUT}"
               ./scripts/ci/image-change-plan.py --all
               exit 0
               ;;
           esac
           ./scripts/ci/classify-changes.sh "${changed_paths}"
+          ./scripts/ci/observability-plan.sh "${changed_paths}"
           ./scripts/ci/image-change-plan.py "${changed_paths}"
 
   backend-verification:
@@ -513,6 +519,32 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
+
+  observability-verification:
+    name: QA observability verification
+    needs: classify
+    if: needs.classify.outputs.observability != 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify static observability configuration
+        run: ./scripts/verify-qa-observability.sh static
+
+      - name: Verify observability images, exceptions and SBOMs
+        run: ./scripts/verify-qa-observability.sh supply-chain
+
+      - name: Verify isolated observability smoke and alert lifecycle
+        run: ./scripts/verify-qa-observability.sh smoke
+
+      - name: Verify effective observability retention
+        run: ./scripts/verify-qa-observability.sh retention
 
   publish-development:
     name: Publish Backend Development

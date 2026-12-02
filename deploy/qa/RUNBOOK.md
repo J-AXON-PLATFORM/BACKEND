@@ -90,6 +90,20 @@ The result remains on the same computer and failure domain, so it is not an
 external copy, does not protect against total host loss and does not prove
 Production RPO/RTO.
 
+## Local observability
+
+`OLA7-OBS-001a` adds a separate, loopback-only observability plane (Grafana on
+`127.0.0.1:3001`) that the core never depends on:
+
+```bash
+./deploy/qa/qa.py prepare-observability
+./deploy/qa/qa.py observability-up
+./deploy/qa/qa.py observability-down
+```
+
+See [`observability/RUNBOOK.md`](observability/RUNBOOK.md) for scope,
+temporary QA-only vulnerability exceptions, alerts and retention.
+
 ## Reset
 
 Preview is always available:

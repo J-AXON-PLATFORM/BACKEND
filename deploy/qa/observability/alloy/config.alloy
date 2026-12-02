@@ -1,0 +1,75 @@
+local.file_match "backend_json" {
+	path_targets = [{
+		"__path__"    = "/var/log/jaxon/backend*.json",
+		"environment" = "qa",
+		"service"     = "jaxon-backend",
+		"stream"      = "file",
+	}]
+}
+
+loki.source.file "backend_json" {
+	targets    = local.file_match.backend_json.targets
+	forward_to = [loki.process.backend_json.receiver]
+}
+
+loki.process "backend_json" {
+	stage.json {
+		expressions = {
+			level     = "level",
+			timestamp = "\"@timestamp\"",
+		}
+	}
+
+	stage.timestamp {
+		source            = "timestamp"
+		format            = "RFC3339Nano"
+		action_on_failure = "fudge"
+	}
+
+	stage.labels {
+		values = {
+			level = "",
+		}
+	}
+
+	stage.label_keep {
+		values = ["environment", "level", "service", "stream"]
+	}
+
+	forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+	endpoint {
+		url = "http://loki:3100/loki/api/v1/push"
+	}
+}
+
+otelcol.receiver.otlp "backend" {
+	http {
+		endpoint = "0.0.0.0:4318"
+	}
+
+	output {
+		traces = [otelcol.processor.batch.traces.input]
+	}
+}
+
+otelcol.processor.batch "traces" {
+	timeout         = "5s"
+	send_batch_size = 512
+
+	output {
+		traces = [otelcol.exporter.otlp.tempo.input]
+	}
+}
+
+otelcol.exporter.otlp "tempo" {
+	client {
+		endpoint = "tempo:4317"
+
+		tls {
+			insecure = true
+		}
+	}
+}

@@ -1,0 +1,176 @@
+name: jaxon-qa-local-001-observability
+
+x-common-security: &common-security
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  restart: unless-stopped
+
+services:
+  grafana:
+    <<: *common-security
+    image: docker.io/grafana/grafana@sha256:fd6a6359b5a7c63b1ce9f27dbc12a7004f2e40e1d3a63673c649de00463de057
+    platform: linux/amd64
+    user: "472:0"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/admin-password
+    command: ["--config", "/etc/grafana/grafana.ini"]
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+      tempo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--cacert", "/run/tls/ca.crt", "https://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,uid=472,gid=0,mode=0700
+    ports:
+      - target: 3000
+        published: "${JAXON_GRAFANA_PORT:-3001}"
+        host_ip: 127.0.0.1
+        protocol: tcp
+    volumes:
+      - ${JAXON_QA_ROOT:-/home/usuario/Documentos/J-AXON-QA}/data/observability/grafana:/var/lib/grafana
+      - ${JAXON_QA_ROOT:-/home/usuario/Documentos/J-AXON-QA}/secrets/observability/grafana-admin-password:/run/secrets/admin-password:ro
+      - ${JAXON_QA_ROOT:-/home/usuario/Documentos/J-AXON-QA}/secrets/tls:/run/tls:ro
+      - ./grafana/grafana.ini:/etc/grafana/grafana.ini:ro
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana-dashboards:ro
+    networks:
+      - observability
+      - grafana-edge
+
+  prometheus:
+    <<: *common-security
+    image: docker.io/prom/prometheus@sha256:89c1a644817e9ad70fa2af76c84898e327c1de7063735f962e8313b1e28672c3
+    platform: linux/amd64
+    user: "65534:65534"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=14d
+      - --storage.tsdb.retention.size=5GB
+      - --web.listen-address=0.0.0.0:9090
+      - --log.level=info
+    healthcheck:
+      test: ["CMD", "/bin/promtool", "check", "ready", "--url=http://localhost:9090"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,uid=65534,gid=65534,mode=0700
+    volumes:
+      - ${JAXON_QA_ROOT:-/home/usuario/Documentos/J-AXON-QA}/data/observability/prometheus:/prometheus
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules:/etc/prometheus/rules:ro
+    networks:
+      - observability
+
+  loki:
+    <<: *common-security
+    image: docker.io/grafana/loki@sha256:a553c31d41ebd82bc676c87835bbfd6d7625b5382d1884fe124fc81de01c3461
+    platform: linux/amd64
+    user: "10001:10001"
+    command: ["-config.file=/etc/loki/config.yaml", "-target=all"]
+    healthcheck:
+      test: ["CMD", "/usr/bin/loki", "-verify-config", "-config.file=/etc/loki/config.yaml"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"
+          memory: 1G
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700
+    volumes:
+      - ${JAXON_QA_ROOT:-/home/usuario/Documentos/J-AXON-QA}/data/observability/loki:/loki
+      - ./loki/config.yaml:/etc/loki/config.yaml:ro
+    networks:
+      - observability
+
+  tempo:
+    <<: *common-security
+    image: docker.io/grafana/tempo@sha256:24ded48437b982348fdb52d6353d6e0a6ea519e57b0517d6065d419112d4032c
+    platform: linux/amd64
+    user: "10001:10001"
+    command: ["-config.file=/etc/tempo/config.yaml", "-target=all"]
+    healthcheck:
+      test: ["CMD", "/tempo", "-health", "-health.url=http://localhost:3200/ready"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 768M
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700
+    volumes:
+      - ${JAXON_QA_ROOT:-/home/usuario/Documentos/J-AXON-QA}/data/observability/tempo:/var/tempo
+      - ./tempo/config.yaml:/etc/tempo/config.yaml:ro
+    networks:
+      - observability
+
+  alloy:
+    <<: *common-security
+    image: docker.io/grafana/alloy@sha256:f520f92be9ec37af83df426692d578411f039b0663e0456812c8f39015af8f8f
+    platform: linux/amd64
+    user: "473:473"
+    command:
+      - run
+      - --storage.path=/var/lib/alloy
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --server.http.enable-pprof=false
+      - --server.http.disable-support-bundle=true
+      - --disable-reporting
+      - /etc/alloy/config.alloy
+    healthcheck:
+      test: ["CMD", "/bin/alloy", "fmt", "--test", "/etc/alloy/config.alloy"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,uid=473,gid=473,mode=0700
+      - /var/lib/alloy:rw,noexec,nosuid,nodev,uid=473,gid=473,mode=0700
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - ${JAXON_QA_ROOT:-/home/usuario/Documentos/J-AXON-QA}/data/observability/backend-logs:/var/log/jaxon:ro
+    networks:
+      - observability
+
+networks:
+  observability:
+    name: ${JAXON_OBS_NETWORK_NAME:-jaxon-qa-local-001-observability}
+    external: true
+  grafana-edge:
+    name: ${JAXON_OBS_EDGE_NETWORK_NAME:-jaxon-qa-local-001-observability-edge}

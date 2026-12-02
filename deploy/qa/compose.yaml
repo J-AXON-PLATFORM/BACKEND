@@ -141,6 +141,18 @@ services:
       JAXON_SUPPORT_AUTOMATION_DISPATCH_ENABLED: "true"
       JAXON_AUTOMATION_EXECUTION_ENABLED: "true"
       JAXON_AUTOMATION_AUDIT_DISPATCH_ENABLED: "true"
+      LOGGING_FILE_NAME: /var/log/jaxon/backend.json
+      LOGGING_STRUCTURED_FORMAT_FILE: logstash
+      LOGGING_LOGBACK_ROLLINGPOLICY_FILE_NAME_PATTERN: /var/log/jaxon/backend.%d{yyyy-MM-dd}.%i.json.gz
+      LOGGING_LOGBACK_ROLLINGPOLICY_MAX_FILE_SIZE: 10MB
+      LOGGING_LOGBACK_ROLLINGPOLICY_MAX_HISTORY: "14"
+      LOGGING_LOGBACK_ROLLINGPOLICY_TOTAL_SIZE_CAP: 256MB
+      LOGGING_LOGBACK_ROLLINGPOLICY_CLEAN_HISTORY_ON_START: "false"
+      SPRING_APPLICATION_JSON: '{"management":{"metrics":{"distribution":{"percentiles-histogram":{"[http.server.requests]":true}}}}}'
+      JAXON_TRACING_EXPORT_OTLP_ENABLED: "true"
+      JAXON_TRACING_OTLP_ENDPOINT: http://alloy:4318/v1/traces
+      JAXON_TRACING_OTLP_TIMEOUT: 5s
+      JAXON_TRACING_SAMPLING_PROBABILITY: "0.10"
       SPRING_FLYWAY_ENABLED: "false"
     depends_on:
       database:
@@ -160,10 +172,12 @@ services:
       - /home/usuario/Documentos/J-AXON-QA/secrets/runtime:/run/secrets/backend:ro
       - /home/usuario/Documentos/J-AXON-QA/data/documents:/var/lib/jaxon/documents
       - /home/usuario/Documentos/J-AXON-QA/data/sftpgo/mailboxes:/srv/sftpgo
+      - /home/usuario/Documentos/J-AXON-QA/data/observability/backend-logs:/var/log/jaxon
     networks:
       - qa-web
       - qa-data
       - qa-sftp-control
+      - qa-observability
 
   frontend:
     image: ghcr.io/j-axon-platform/frontend@sha256:7e8a139895294bf67384a5c7a7195aacaa5df74eb489087a7deb3dce01dfdaa8
@@ -218,4 +232,7 @@ networks:
     internal: true
   qa-sftp-control:
     name: jaxon-qa-local-001-sftp-control
+    internal: true
+  qa-observability:
+    name: jaxon-qa-local-001-observability
     internal: true
