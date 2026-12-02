@@ -48,10 +48,12 @@ supply_chain_checks() {
   for name in "${names[@]}"; do
     image="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["observabilityImages"][sys.argv[2]]["reference"])' "${manifest}" "${name}")"
     docker pull --platform linux/amd64 "${image}"
-    id="$(docker image inspect "${image}" --format '{{.Id}}')"
-    expected_id="sha256:${image##*@sha256:}"
-    if [[ "${id}" != "${expected_id}" ]]; then
-      printf '%s image identity mismatch: %s != %s\n' "${name}" "${id}" "${expected_id}" >&2
+    # .Id is the config digest on the classic image store and the manifest
+    # digest on containerd; compare the registry digests instead.
+    id="$(docker image inspect "${image}" --format '{{json .RepoDigests}}')"
+    expected_id="@sha256:${image##*@sha256:}"
+    if [[ "${id}" != *"${expected_id}\""* ]]; then
+      printf '%s image identity mismatch: %s does not contain %s\n' "${name}" "${id}" "${expected_id}" >&2
       exit 1
     fi
     docker run --rm \
