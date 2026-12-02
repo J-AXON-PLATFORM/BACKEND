@@ -1071,6 +1071,98 @@ def reset(dry_run: bool, confirm_environment: str | None, confirm_id: str | None
     print("reset: PASS")
 
 
+OBSERVABILITY_COMPOSE = HERE / "observability/compose.yaml"
+OBSERVABILITY_DATA = {
+    "grafana": 472,
+    "prometheus": 65534,
+    "loki": 10001,
+    "tempo": 10001,
+}
+
+
+def prepare_observability() -> None:
+    """Idempotently prepare only the separated QA observability state.
+
+    It never touches PostgreSQL, SFTPGo, documents, inventories or other
+    business data, and it is safe to run while QA is active.
+    """
+    assert_installation_root()
+    data = ROOT / "data/observability"
+    data.mkdir(mode=0o700, exist_ok=True)
+    os.chmod(data, 0o700)
+    for name, uid in OBSERVABILITY_DATA.items():
+        path = data / name
+        path.mkdir(mode=0o700, exist_ok=True)
+        os.chmod(path, 0o700)
+        run(["setfacl", "-m", f"u:{uid}:rwx,d:u:{uid}:rwx", str(path)])
+    logs = data / "backend-logs"
+    logs.mkdir(mode=0o700, exist_ok=True)
+    os.chmod(logs, 0o700)
+    run(
+        [
+            "setfacl",
+            "-m",
+            "u:10001:rwx,d:u:10001:rwx,u:473:r-x,d:u:473:r-x",
+            str(logs),
+        ]
+    )
+    secret = ROOT / "secrets/observability/grafana-admin-password"
+    write_private(secret, random_secret())
+    os.chmod(secret.parent, 0o700)
+    run(["setfacl", "-m", "u:472:r--", str(secret)])
+    tls = ROOT / "secrets/tls"
+    run(["setfacl", "-m", "u:472:--x", str(tls)])
+    run(
+        [
+            "setfacl",
+            "-m",
+            "u:472:r--",
+            str(tls / "tls.key"),
+            str(tls / "tls.crt"),
+            str(tls / "ca.crt"),
+        ]
+    )
+    print("prepare-observability: PASS")
+
+
+def observability_compose(*args: str, capture: bool = False):
+    env = os.environ.copy()
+    env["JAXON_QA_ROOT"] = str(ROOT)
+    for name in (
+        "JAXON_GRAFANA_PORT",
+        "JAXON_OBS_NETWORK_NAME",
+        "JAXON_OBS_EDGE_NETWORK_NAME",
+    ):
+        env.pop(name, None)
+    return run(
+        ["docker", "compose", "--file", str(OBSERVABILITY_COMPOSE), *args],
+        capture=capture,
+        env=env,
+    )
+
+
+def observability_up() -> None:
+    assert_installation_root()
+    if not port_available(3001):
+        running = observability_compose("ps", "--quiet", "grafana", capture=True)
+        if not running.stdout.strip():
+            raise QaError("Loopback port 3001 is already used by another process")
+    run(["docker", "network", "inspect", "jaxon-qa-local-001-observability"], capture=True)
+    observability_compose("up", "--detach", "--wait", "--wait-timeout", "180")
+    print("observability-up: PASS")
+
+
+def observability_down() -> None:
+    assert_installation_root()
+    observability_compose("down", "--remove-orphans")
+    print("observability-down: PASS")
+
+
+def observability_status() -> None:
+    assert_installation_root()
+    observability_compose("ps")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1091,6 +1183,10 @@ def main() -> int:
     rollback_parser = sub.add_parser("rollback")
     rollback_parser.add_argument("--inventory", required=True)
     sub.add_parser("stop")
+    sub.add_parser("prepare-observability")
+    sub.add_parser("observability-up")
+    sub.add_parser("observability-down")
+    sub.add_parser("observability-status")
     reset_parser = sub.add_parser("reset")
     reset_parser.add_argument("--dry-run", action="store_true")
     reset_parser.add_argument("--confirm-environment")
@@ -1112,6 +1208,10 @@ def main() -> int:
         "upgrade": upgrade,
         "roll-forward": roll_forward,
         "stop": stop,
+        "prepare-observability": prepare_observability,
+        "observability-up": observability_up,
+        "observability-down": observability_down,
+        "observability-status": observability_status,
     }
     try:
         if args.command == "reset":

@@ -1,5 +1,17 @@
 # Historial de cambios
 
+## Plano QA local de observabilidad -- AC-JAXON-112, 2026-12-01
+
+`OLA7-OBS-001a` añade bajo `deploy/qa/observability/` un Compose separado con
+Grafana OSS 13.3.2, Prometheus 3.16.0, Loki 3.7.11, Tempo 3.1.1 y Alloy 1.22.0
+por digest, solo Grafana en `127.0.0.1:3001`, cinco dashboards, ocho alertas
+locales, runbook, verificador con modos static/supply-chain/smoke/retention y
+un job CI bloqueante paralelo. Registra excepciones QA-only exactas para
+Grafana, Prometheus y Tempo que vencen el 2026-12-15. Sincroniza el cierre real
+de `OLA7-DR-001a` (`BACKEND#82`). `PRODUCTION_READY = NO`.
+
+---
+
 ## Mecánica local de recuperación QA -- AC-JAXON-111, 2026-11-30
 
 `OLA7-DR-001a` añade un harness sintético aislado con pgBackRest 2.60.1,

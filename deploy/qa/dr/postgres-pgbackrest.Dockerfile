@@ -13,7 +13,7 @@ RUN apk add --no-cache \
       libxml2-dev=2.13.9-r5 \
       lz4-dev=1.10.0-r1 \
       meson=1.11.1-r0 \
-      openssl-dev=3.5.9-r1 \
+      openssl-dev=3.5.10-r0 \
       py3-pyaml=26.2.1-r1 \
       yaml-dev=0.2.5-r2 \
       zlib-dev=1.4-r0 && \
@@ -41,7 +41,7 @@ LABEL org.opencontainers.image.title="J-AXON local DR verification PostgreSQL" \
 
 USER root
 
-RUN apk add --no-cache libbz2=1.0.8-r6 yaml=0.2.5-r2
+RUN apk add --no-cache libbz2=1.0.8-r6 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 yaml=0.2.5-r2
 
 COPY --from=pgbackrest-build /opt/pgbackrest/usr/local/bin/pgbackrest /usr/local/bin/pgbackrest
 

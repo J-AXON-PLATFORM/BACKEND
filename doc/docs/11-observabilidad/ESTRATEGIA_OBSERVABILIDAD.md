@@ -24,6 +24,20 @@ El backend produce logs JSON estructurados, expone métricas Prometheus mediante
 
 En Local, la exportación OTLP está desactivada por defecto. Solo la exportación de trazas puede habilitarse mediante configuración explícita; los exportadores OTLP de logs y métricas permanecen desactivados. No se implementan dashboards, alertas, retención centralizada ni infraestructura de observabilidad en este bloque.
 
+## Estado implementado en QA local -- OLA7-OBS-001a, AC-JAXON-112
+
+`backend/deploy/qa/observability/` despliega en la QA local un plano separado (Grafana OSS 13.3.2, Prometheus 3.16.0, Loki 3.7.11, Tempo 3.1.1, Grafana Alloy 1.22.0, por digest). Solo Grafana publica `127.0.0.1:3001`; el resto vive en una red interna a la que únicamente se une `backend`. Alloy lee read-only un fichero JSON rotado y limitado (10 MB, 14 ficheros, 256 MB) además del stdout que se conserva, y recibe trazas OTLP/HTTP con sampling 10 % que reenvía solo a Tempo. Sin Docker socket, PostgreSQL, plugins, SaaS ni canal externo.
+
+- Retención QA 14 días probada efectivamente en métricas, logs y trazas.
+- Cinco dashboards provisionados que distinguen cero, error y `SIN SEÑAL`.
+- Alertas locales sobre métricas reales, con duración, severidad, mínimo de tráfico en ratios/percentiles y runbook (`deploy/qa/observability/RUNBOOK.md`); `NoData` no equivale a OK.
+- La caída total del plano no afecta readiness ni operaciones del core.
+- Excepciones de vulnerabilidad exclusivamente QA, exactas y con vencimiento 2026-12-15 para Grafana, Prometheus y Tempo, documentadas en el manifiesto y el runbook.
+
+Limitación aceptada por LUIS el 2026-12-01: el backend actual no emite líneas de log por petición ordinaria, por lo que en QA real no es posible localizar un log por `correlationId` de una petición normal; la cadena log→traza está probada en aislamiento y funcionará sin cambios de observabilidad cuando el backend registre peticiones, lo que requiere una tarea posterior y autorización propia.
+
+Production, canal externo de alertas, SLO, métricas de host/backup/PostgreSQL nativo y tail sampling siguen pendientes.
+
 ## Señales
 
 - logs;
