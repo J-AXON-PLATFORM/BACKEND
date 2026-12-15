@@ -19,28 +19,25 @@ REPOSITORY = HERE.parents[2]
 MANIFEST = REPOSITORY / "deploy/qa/manifest.json"
 
 EXPECTED_IMAGES = {
-    "grafana": "docker.io/grafana/grafana@sha256:fd6a6359b5a7c63b1ce9f27dbc12a7004f2e40e1d3a63673c649de00463de057",
-    "prometheus": "docker.io/prom/prometheus@sha256:89c1a644817e9ad70fa2af76c84898e327c1de7063735f962e8313b1e28672c3",
+    "grafana": "docker.io/grafana/grafana@sha256:bf485071a5b0c70b4b76872b23176411110e2886c1624023bf05a5f29baf7c54",
+    "prometheus": "docker.io/prom/prometheus@sha256:d186bac2228c7c13e8e5f882c19239eaea083061282dc8e9586450fcea049bc9",
     "loki": "docker.io/grafana/loki@sha256:a553c31d41ebd82bc676c87835bbfd6d7625b5382d1884fe124fc81de01c3461",
-    "tempo": "docker.io/grafana/tempo@sha256:24ded48437b982348fdb52d6353d6e0a6ea519e57b0517d6065d419112d4032c",
-    "alloy": "docker.io/grafana/alloy@sha256:f520f92be9ec37af83df426692d578411f039b0663e0456812c8f39015af8f8f",
+    "tempo": "docker.io/grafana/tempo@sha256:0bbb23581e6fae1f08479ecf5cca5de12d516570e27947f6b785eb8c077f2c2d",
+    "alloy": "docker.io/grafana/alloy@sha256:482fa9d30ae826d1ad5379d9ce4977776f3189b3b1f8375586baa0aa540255c4",
 }
 EXPECTED_ALLOWLISTS = {
     "grafana": {
-        "CVE-2026-111943",
+        "CVE-2026-136270",
         "CVE-2026-137181",
         "CVE-2026-21728",
         "CVE-2026-28377",
-        "CVE-2026-78661",
-        "CVE-2026-78667",
-        "CVE-2026-78669",
-        "CVE-2026-97031",
     },
-    "prometheus": {"CVE-2026-78661"},
+    "prometheus": set(),
     "loki": set(),
-    "tempo": {"CVE-2026-116587", "CVE-2026-78661"},
+    "tempo": {"GHSA-vf52-ppm4-c35w"},
     "alloy": set(),
 }
+MAX_EXCEPTION_DAYS = 30
 EXPECTED_DASHBOARDS = {
     "J-AXON Overview",
     "Collector / Agents",
@@ -71,9 +68,19 @@ class ObservabilityConfigurationTest(unittest.TestCase):
             )
             self.assertEqual(0, scan["critical"])
             self.assertEqual(len(EXPECTED_ALLOWLISTS[name]), scan["high"])
+            scanned = date.fromisoformat(scan["scannedAt"])
             if EXPECTED_ALLOWLISTS[name]:
                 self.assertEqual("QA_LOCAL_ONLY", scan["scope"])
-                self.assertEqual("2026-12-15", scan["exceptionExpiresAt"])
+                self.assertEqual(reference, scan["boundReference"])
+                expiry = date.fromisoformat(scan["exceptionExpiresAt"])
+                self.assertGreater(expiry, scanned)
+                self.assertLessEqual((expiry - scanned).days, MAX_EXCEPTION_DAYS)
+            else:
+                self.assertNotIn("exceptionExpiresAt", scan)
+                self.assertNotIn("scope", scan)
+        self.assertEqual(
+            MAX_EXCEPTION_DAYS, self.manifest["observability"]["maxExceptionDays"]
+        )
 
     def test_exception_is_not_expired(self) -> None:
         deadline = date.fromisoformat(
@@ -193,8 +200,20 @@ class ObservabilityConfigurationTest(unittest.TestCase):
         self.assertNotIn("depends_on:\n      alloy", backend)
         self.assertNotIn("alloy:\n        condition", backend)
 
-    def run_verifier(self, name: str, findings: list[tuple[str, str]]) -> int:
-        report = {
+    @staticmethod
+    def verifier():
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "verify_vulnerability_report", HERE / "verify_vulnerability_report.py"
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    @staticmethod
+    def report(findings: list[tuple[str, str]]) -> dict:
+        return {
             "Results": [
                 {
                     "Target": "synthetic",
@@ -205,26 +224,37 @@ class ObservabilityConfigurationTest(unittest.TestCase):
                 }
             ]
         }
-        with tempfile.NamedTemporaryFile("w", suffix=".json") as stream:
-            json.dump(report, stream)
-            stream.flush()
-            return subprocess.run(
-                [sys.executable, str(HERE / "verify_vulnerability_report.py"), name, stream.name],
-                capture_output=True,
-                check=False,
-            ).returncode
 
-    def test_vulnerability_verifier_accepts_only_the_exact_allowlist(self) -> None:
+    def test_vulnerability_verifier_is_exact_and_fails_closed(self) -> None:
+        module = self.verifier()
         for name, allowed in EXPECTED_ALLOWLISTS.items():
+            scan = self.manifest["observabilityImages"][name]["securityScan"]
+            valid_day = date.fromisoformat(scan["scannedAt"])
             exact = [(cve, "HIGH") for cve in sorted(allowed)]
-            self.assertEqual(0, self.run_verifier(name, exact), name)
-            self.assertNotEqual(
-                0, self.run_verifier(name, exact + [("CVE-2099-0001", "HIGH")]), name
-            )
+            module.verify(name, self.manifest, self.report(exact), valid_day)
+            failing = [
+                (self.manifest, exact + [("CVE-2099-0001", "HIGH")], valid_day),
+            ]
             if allowed:
-                self.assertNotEqual(0, self.run_verifier(name, exact[1:]), name)
-                critical = [(exact[0][0], "CRITICAL")] + exact[1:]
-                self.assertNotEqual(0, self.run_verifier(name, critical), name)
+                expiry = date.fromisoformat(scan["exceptionExpiresAt"])
+                other_digest = json.loads(json.dumps(self.manifest))
+                other_digest["observabilityImages"][name]["reference"] = (
+                    other_digest["observabilityImages"][name]["reference"][:-4] + "0000"
+                )
+                too_long = json.loads(json.dumps(self.manifest))
+                too_long["observability"]["maxExceptionDays"] = (
+                    (expiry - valid_day).days - 1
+                )
+                failing += [
+                    (self.manifest, exact, date.fromordinal(expiry.toordinal() + 1)),
+                    (self.manifest, exact[1:], valid_day),
+                    (self.manifest, [(exact[0][0], "CRITICAL")] + exact[1:], valid_day),
+                    (other_digest, exact, valid_day),
+                    (too_long, exact, valid_day),
+                ]
+            for manifest, findings, when in failing:
+                with self.assertRaises(ValueError, msg=(name, findings, when)):
+                    module.verify(name, manifest, self.report(findings), when)
 
 if __name__ == "__main__":
     unittest.main()

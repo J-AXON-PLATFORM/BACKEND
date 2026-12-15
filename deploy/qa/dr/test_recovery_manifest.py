@@ -133,38 +133,59 @@ class ResticScanExceptionTest(unittest.TestCase):
             ]
         }
 
+    def exception(self) -> dict:
+        return self.versions["restic"]["vulnerabilityException"]
+
     def exact(self) -> list[tuple[str, str, str]]:
         return [
-            (cve, "HIGH", pkg)
-            for cve in ("CVE-2026-107494", "CVE-2026-124709")
-            for pkg in ("libcrypto3", "libssl3")
+            ("CVE-2026-107494", "HIGH", "libcrypto3"),
+            ("CVE-2026-107494", "HIGH", "libssl3"),
+            ("CVE-2026-124709", "HIGH", "libcrypto3"),
+            ("CVE-2026-124709", "HIGH", "libssl3"),
+            ("CVE-2026-140044", "HIGH", "busybox"),
+            ("CVE-2026-140044", "HIGH", "busybox-binsh"),
+            ("CVE-2026-140044", "HIGH", "ssl_client"),
         ]
 
-    def test_exact_exception_is_accepted_before_expiry(self) -> None:
+    def days(self):
         from datetime import date
 
-        self.module.verify(self.report(self.exact()), self.versions, date(2026, 12, 15))
+        scanned = date.fromisoformat(self.exception()["scannedAt"])
+        expiry = date.fromisoformat(self.exception()["expiresAt"])
+        return scanned, expiry, date.fromordinal(expiry.toordinal() + 1)
 
-    def test_expired_additional_missing_critical_or_other_package_fail(self) -> None:
-        from datetime import date
+    def test_exact_exception_is_accepted_until_expiry(self) -> None:
+        scanned, expiry, _ = self.days()
+        for when in (scanned, expiry):
+            self.module.verify(self.report(self.exact()), self.versions, when)
 
-        today = date(2026, 12, 1)
+    def test_expired_additional_missing_critical_package_or_digest_fail(self) -> None:
+        scanned, _, expired = self.days()
+        other_digest = json.loads(json.dumps(self.versions))
+        other_digest["restic"]["image"] = other_digest["restic"]["image"][:-4] + "0000"
+        too_long = json.loads(json.dumps(self.versions))
+        too_long["restic"]["vulnerabilityException"]["maxDays"] = 31
         cases = [
-            (self.exact(), date(2026, 12, 16)),
-            (self.exact() + [("CVE-2099-0001", "HIGH", "libssl3")], today),
-            (self.exact()[:2], today),
-            ([("CVE-2026-107494", "CRITICAL", "libssl3")] + self.exact()[1:], today),
-            (self.exact() + [("CVE-2026-124709", "HIGH", "musl")], today),
+            (self.exact(), self.versions, expired),
+            (self.exact() + [("CVE-2099-0001", "HIGH", "libssl3")], self.versions, scanned),
+            (self.exact()[:4], self.versions, scanned),
+            ([("CVE-2026-107494", "CRITICAL", "libssl3")] + self.exact()[1:], self.versions, scanned),
+            (self.exact() + [("CVE-2026-124709", "HIGH", "musl")], self.versions, scanned),
+            (self.exact(), other_digest, scanned),
+            (self.exact(), too_long, scanned),
         ]
-        for findings, when in cases:
+        for findings, versions, when in cases:
             with self.assertRaises(ValueError):
-                self.module.verify(self.report(findings), self.versions, when)
+                self.module.verify(self.report(findings), versions, when)
 
-    def test_exception_is_bound_to_pinned_digest_and_scope(self) -> None:
-        exception = self.versions["restic"]["vulnerabilityException"]
+    def test_exception_is_bound_dated_and_at_most_thirty_days(self) -> None:
+        scanned, expiry, _ = self.days()
+        exception = self.exception()
         self.assertEqual(self.versions["restic"]["image"], exception["image"])
         self.assertEqual("DR_LOCAL_VERIFICATION_ONLY", exception["scope"])
-        self.assertEqual("2026-12-15", exception["expiresAt"])
+        self.assertLessEqual(exception["maxDays"], 30)
+        self.assertGreater(expiry, scanned)
+        self.assertLessEqual((expiry - scanned).days, exception["maxDays"])
 
 
 if __name__ == "__main__":

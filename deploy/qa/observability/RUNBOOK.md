@@ -7,11 +7,11 @@ for the installation `jaxon-qa-local-001`:
 
 | Component | Version | Role | Host exposure |
 |---|---|---|---|
-| Grafana OSS | 13.3.2 (Ubuntu image) | dashboards and local alerting | `https://localhost:3001` (loopback only) |
-| Prometheus | 3.16.0 | metrics, 14 d / 5 GB | none |
+| Grafana OSS | 13.3.3 (Ubuntu image) | dashboards and local alerting | `https://localhost:3001` (loopback only) |
+| Prometheus | 3.17.0 | metrics, 14 d / 5 GB | none |
 | Loki | 3.7.11 | logs, 14 d (336 h) | none |
-| Tempo | 3.1.1 | traces, 14 d (336 h) | none |
-| Grafana Alloy | 1.22.0 | file logs and OTLP/HTTP traces | none |
+| Tempo | 3.1.2 | traces, 14 d (336 h) | none |
+| Grafana Alloy | 1.23.0 | file logs and OTLP/HTTP traces | none |
 
 All images are pinned by digest in `deploy/qa/manifest.json`
 (`observabilityImages`). It is a separate Compose project
@@ -43,20 +43,22 @@ backup/host-disk metrics, HA. `PRODUCTION_READY = NO`.
 
 ## Temporary QA-only vulnerability exceptions
 
-Exact allowlist, bound to version, digest, CVE and configuration hashes in the
-manifest. They expire on **2026-12-15**, or immediately when an official
-corrected image exists. Any other HIGH/CRITICAL finding blocks. They are not
-valid for Production and create no precedent.
+Exact allowlists, each bound to the image digest (`boundReference`), CVE set
+and configuration hashes in the manifest, renewed by `AC-JAXON-113`. Each
+renewal lasts at most **30 days** from `scannedAt`; current expiry
+**2027-01-14**, or immediately when an official corrected image exists. Any
+other HIGH/CRITICAL finding blocks. Not valid for Production; no precedent.
 
-| Image | Allowed CVEs | Compensating controls (all tested) |
+| Image | Allowed findings | Compensating controls (all tested) |
 |---|---|---|
-| Grafana 13.3.2-ubuntu | CVE-2026-137181, CVE-2026-111943, CVE-2026-21728, CVE-2026-28377, CVE-2026-78661, CVE-2026-78667, CVE-2026-78669, CVE-2026-97031 | Zanzana/OpenFGA disabled, RBAC primary engine, OpenFGA HTTP/gRPC disabled, every OpenFGA cache off, reconciler off, `Check`/`BatchCheck`/`ListObjects` return 404, OpenFGA counters stay 0, a single QA admin, anonymous and signup off, no plugin install/preinstall/update checks, loopback only |
-| Prometheus 3.16.0 | CVE-2026-78661 | no published port, internal network only, no external HTML processed, admin/lifecycle APIs off, CPU/memory limits |
-| Tempo 3.1.1 | CVE-2026-116587, CVE-2026-78661 | no published port, internal network only, OTLP only from Alloy, no JWK/OIDC/JOSE/auth or external key processing, no HTML endpoint, CPU/memory limits |
+| Grafana 13.3.3-ubuntu | CVE-2026-136270, CVE-2026-137181, CVE-2026-21728, CVE-2026-28377 | Zanzana/OpenFGA disabled, RBAC primary engine, OpenFGA HTTP/gRPC disabled, every OpenFGA cache off, reconciler off, `Check`/`BatchCheck`/`ListObjects` return 404, OpenFGA counters stay 0, a single QA admin, anonymous and signup off, no plugin install/preinstall/update checks, loopback only |
+| Tempo 3.1.2 | GHSA-vf52-ppm4-c35w | no published port, internal network only, OTLP only from Alloy, no JWK/OIDC/JOSE/auth or external key processing, no HTML endpoint, CPU/memory limits |
+| Prometheus 3.17.0, Loki 3.7.11, Alloy 1.23.0 | none | — |
 
 `./scripts/verify-qa-observability.sh supply-chain` re-scans each digest with
 Trivy 0.75.0 and fails if the finding set is not exactly the allowlist, if any
-CRITICAL appears or if the expiry date has passed. The static tests fail if a
+CRITICAL appears, if the exception is not bound to the pinned digest, exceeds
+30 days from `scannedAt` or has expired. The static tests fail if a
 digest, the allowlist, the expiry, a protected configuration file or the port
 exposure changes.
 

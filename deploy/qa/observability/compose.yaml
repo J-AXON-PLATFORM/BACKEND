@@ -11,7 +11,7 @@ x-common-security: &common-security
 services:
   grafana:
     <<: *common-security
-    image: docker.io/grafana/grafana@sha256:fd6a6359b5a7c63b1ce9f27dbc12a7004f2e40e1d3a63673c649de00463de057
+    image: docker.io/grafana/grafana@sha256:bf485071a5b0c70b4b76872b23176411110e2886c1624023bf05a5f29baf7c54
     platform: linux/amd64
     user: "472:0"
     environment:
@@ -55,7 +55,7 @@ services:
 
   prometheus:
     <<: *common-security
-    image: docker.io/prom/prometheus@sha256:89c1a644817e9ad70fa2af76c84898e327c1de7063735f962e8313b1e28672c3
+    image: docker.io/prom/prometheus@sha256:d186bac2228c7c13e8e5f882c19239eaea083061282dc8e9586450fcea049bc9
     platform: linux/amd64
     user: "65534:65534"
     command:
@@ -112,7 +112,7 @@ services:
 
   tempo:
     <<: *common-security
-    image: docker.io/grafana/tempo@sha256:24ded48437b982348fdb52d6353d6e0a6ea519e57b0517d6065d419112d4032c
+    image: docker.io/grafana/tempo@sha256:0bbb23581e6fae1f08479ecf5cca5de12d516570e27947f6b785eb8c077f2c2d
     platform: linux/amd64
     user: "10001:10001"
     command: ["-config.file=/etc/tempo/config.yaml", "-target=all"]
@@ -137,7 +137,7 @@ services:
 
   alloy:
     <<: *common-security
-    image: docker.io/grafana/alloy@sha256:f520f92be9ec37af83df426692d578411f039b0663e0456812c8f39015af8f8f
+    image: docker.io/grafana/alloy@sha256:482fa9d30ae826d1ad5379d9ce4977776f3189b3b1f8375586baa0aa540255c4
     platform: linux/amd64
     user: "473:473"
     command:

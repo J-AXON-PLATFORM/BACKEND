@@ -644,13 +644,14 @@ Resultado local verificado de `OLA7-DR-001a` bajo `AC-JAXON-111`:
 - **Limitación:** misma máquina/dominio de fallo, sin copia externa, scheduling, retención real, segundo NVMe o drill representativo; no demuestra RPO/RTO ni Production readiness.
 - **Cierre:** `OLA7-DR-001a` quedó integrada mediante `BACKEND#82`, squash `3dcb19d94aac5f26de9beec957f52e0d8038ef0b`, con run de PR `46570279953` verde en su intento 2 (el intento 1 falló antes del gate DR por HTTP `618` de GitHub Releases al descargar `oasdiff`, sin cambio de código) y post-merge `46575641873` verde, ambos `PLATFORM_FULL`; publicaciones omitidas y rama eliminada.
 
-Resultado local verificado de `OLA7-OBS-001a` bajo `AC-JAXON-112`:
+Resultado verificado de `OLA7-OBS-001a` bajo `AC-JAXON-112`:
 
 - **Plano:** Grafana OSS 13.3.2, Prometheus 3.16.0, Loki 3.7.11, Tempo 3.1.1 y Alloy 1.22.0 por digest en Compose separado; solo Grafana en `127.0.0.1:3001`; red interna propia; sin Docker socket, PostgreSQL ni credenciales del core.
 - **Señales:** métricas Actuator, logs JSON rotados y limitados leídos read-only, trazas OTLP existentes con sampling 10 %; retención efectiva de 14 días probada en las tres señales.
 - **Uso:** cinco dashboards con `SIN SEÑAL` explícito, ocho alertas locales sobre métricas reales con runbook y ciclo de estados probado.
-- **Excepciones:** Grafana, Prometheus y Tempo con allowlists QA-only exactas que vencen el 2026-12-15; cualquier hallazgo adicional bloquea.
-- **Limitación:** sin canal externo de alerta, SLO, métricas de host/backup ni Production. Integración remota pendiente del único PR backend.
+- **Excepciones (actualizadas por `AC-JAXON-113`):** Prometheus v3.17.0 y Alloy v1.23.0 sin excepción; Grafana 13.3.3-ubuntu y Tempo 3.1.2 con allowlists QA-only exactas por digest hasta 2027-01-14 (máximo 30 días por renovación); cualquier hallazgo adicional bloquea.
+- **Limitación:** sin canal externo de alerta, SLO, métricas de host/backup ni Production.
+- **Cierre:** `OLA7-OBS-001a` quedó integrada y verificada mediante `BACKEND#83`, squash `0787e1f2a0d7e38340d135d0882495dcf65f18a8`, con runs verdes `46796709391` de PR y `46800186721` post-merge, ambos `PLATFORM_FULL`.
 
 ## 21. Reglas para IA
 

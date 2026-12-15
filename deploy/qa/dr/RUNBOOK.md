@@ -95,10 +95,15 @@ restore require a separately authorized procedure and storage target.
 
 ## Temporary restic scan exception
 
-The official `restic/restic` 0.20.0 image (pinned digest in `versions.json`)
-ships Alpine `libcrypto3`/`libssl3` 3.5.9-r0 with `CVE-2026-107494` and
-`CVE-2026-124709`. No corrected official image exists and the static Go
+The official `restic/restic` 0.20.0 image (pinned digest in `versions.json`;
+no newer official image as of 2026-12-15) ships Alpine `libcrypto3`/`libssl3`
+3.5.9-r0 (`CVE-2026-107494`, `CVE-2026-124709`) and `busybox`,
+`busybox-binsh`, `ssl_client` 1.37.0-r31 (`CVE-2026-140044`). The static Go
 `restic` binary does not link OpenSSL. `verify_restic_scan.py` accepts only
-that exact finding set for that exact digest, only for this local DR
-verification, until 2026-12-15 or until an official corrected image exists.
-Any other HIGH/CRITICAL finding fails. Not valid for Production.
+that exact finding set and package set, for that exact digest, only for this
+local DR verification, for at most 30 days from `scannedAt` (renewed by
+`AC-JAXON-113`, current expiry 2027-01-14) or until an official corrected image
+exists. Any other HIGH/CRITICAL finding fails. Not valid for Production.
+
+The ephemeral pgBackRest image pins `busybox`, `busybox-binsh` and
+`ssl_client` 1.37.0-r32 and OpenSSL 3.5.10-r0.

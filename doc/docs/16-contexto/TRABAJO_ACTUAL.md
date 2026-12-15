@@ -8,8 +8,8 @@ Mantener este archivo corto: orienta a una IA sin sustituir el Registro de Acuer
 - Estado actual: baseline documental v1 `DESIGN_READY`; implementación iniciada de forma acotada; `PRODUCTION_READY = NO`.
 - Descubrimiento inicial: cerrado.
 - Refinamiento/diseño v1: **Lotes 30--54 aprobados y consolidados**.
-- Trabajo activo: `OLA7-OBS-001a` bajo `AC-JAXON-112`, exclusivamente en `backend`, tras `OLA7-DR-001a` integrada y verificada.
-- Alcance activo: plano QA local de observabilidad separado (Grafana loopback `127.0.0.1:3001`, Prometheus, Loki, Tempo, Alloy por digest), cinco dashboards, alertas locales, runbooks, excepciones QA-only exactas con vencimiento 2026-12-15, job CI bloqueante y cierre canónico en un único Pull Request backend.
+- Trabajo activo: `OLA7-SEC-001a` bajo `AC-JAXON-113`, exclusivamente en `backend`, tras `OLA7-OBS-001a` integrada y verificada.
+- Alcance activo: renovación/retirada de excepciones CVE QA/DR; Prometheus v3.17.0 y Alloy v1.23.0 sin excepción; Tempo 3.1.2, Grafana 13.3.3-ubuntu y restic con excepciones exactas por digest hasta 2027-01-14 (máximo 30 días); fijación busybox en imágenes Alpine de test/DR; un único Pull Request backend.
 - No implementado en este cierre: Production, notificaciones externas, SLO/RPO/RTO, métricas de host/backup/PostgreSQL nativo, tail sampling, HA, optimización general de CI, funcionalidad o contratos nuevos.
 - Estado remoto histórico verificado el 2026-10-07: existe la organización `J-AXON-PLATFORM` con los repositorios privados `BACKEND`, `FRONTEND` y `AUTOMATION-COLLECTOR`, correspondientes a los nombres lógicos `backend`, `frontend` y `automation-collector`; `backend` fue publicado inicialmente mediante `TEC-GIT-001C`.
 - Estado remoto de contenedores verificado el 2026-10-08: `BACKEND#5` fue integrado en `develop` con squash `90c550714b861beb7d6388cf571744efcda4af8d`; los runs `37879426717` de PR y `37879749721` post-merge quedaron verdes. `FRONTEND#2` fue integrado con squash `94d8ce2e8dd3309b7683f09041785c000f6fe21d`; los runs `37879426584` de PR y `37880065517` post-merge quedaron verdes. No se publicaron imágenes ni artefactos.
@@ -17,7 +17,7 @@ Mantener este archivo corto: orienta a una IA sin sustituir el Registro de Acuer
 - Organización histórica: `j-axon` es distinta, contiene repositorios preexistentes ajenos al nuevo inicio controlado, no fue modificada y no debe confundirse con `J-AXON-PLATFORM`. La diferencia depende del identificador de organización, no solo de mayúsculas, que GitHub trata sin distinción efectiva.
 - Visibilidad actual: LUIS decide conservar públicos `BACKEND`, `FRONTEND` y `AUTOMATION-COLLECTOR`; GitHub confirmó el 2026-11-28 `private=false`. Su origen privado permanece como hecho histórico. No hay rulesets/branch protection y Secret Scanning/Push Protection está deshabilitado; Gitleaks 8.30.1 no encontró filtraciones en los tres historiales.
 - Autorización general para implementar/modificar GitHub/desplegar: **NO EXISTE**.
-- Sprint actual: `OLA7-OBS-001a`, delimitado por `AC-JAXON-112`; implementación local verificada y pendiente de su único Pull Request backend.
+- Sprint actual: `OLA7-SEC-001a`, delimitado por `AC-JAXON-113`; verificado localmente y pendiente de su único Pull Request backend.
 - Backlog: inicial aprobado; no publicado en GitHub.
 - Primera vertical: login/logout, alta administrativa de usuarios, activo, Agent/Collector hasta Result resiliente y los cortes Support hasta prioridad/ciclo no terminal están integrados. El lifecycle terminal y su timeline están implementados localmente en ambos repositorios. REST continúa como fuente oficial.
 - Dominios refinados: Identity, Discovery, Support, Inventory, Collector tasks, AI/RAG, Automation, Audit/Reporting.
@@ -61,8 +61,8 @@ Mantener este archivo corto: orienta a una IA sin sustituir el Registro de Acuer
 - Correctivo prerequisite verificado: `AUTOMATION-COLLECTOR#16`, squash `1246445847ad6834e6724346c2a606ddd673c839`, runs verdes `46339270262`/`46339401044`; nueva prerelease inmutable de ocho assets con ejecución frozen `COLLECT_SNAPSHOT` verificada.
 - Cierre técnico verificado de la Fase B de `OLA7-QA-001a`: `BACKEND#81`, squash `53b2bceb9adb0cb702e2ea6883f8f41bd6f1e2f6`, runs verdes `46428986894`/`46523354433`; QA persistente integrada y verificada.
 - Cierre técnico verificado de `OLA7-DR-001a`: `OLA7-DR-001a` quedó integrada mediante `BACKEND#82`, squash `3dcb19d94aac5f26de9beec957f52e0d8038ef0b`, con run de PR `46570279953` verde en su intento 2 (el intento 1 falló antes del gate DR por HTTP `618` de GitHub Releases al descargar `oasdiff`, sin cambio de código) y post-merge `46575641873` verde, ambos `PLATFORM_FULL`; publicaciones omitidas y rama eliminada.
-- Verificación local de `OLA7-OBS-001a`: excepciones QA-only demostradas, scans exactos/SBOM de cinco imágenes, smoke aislado con métrica/log/traza correlacionados, ciclo `normal -> pending -> firing -> normal`, retención efectiva de 14 días en las tres señales y desacoplamiento del core.
-- Próxima acción: integrar y verificar el único Pull Request backend de `AC-JAXON-112`, eliminar la rama y emitir el reporte externo final único.
+- Cierre técnico verificado de `OLA7-OBS-001a`: `OLA7-OBS-001a` quedó integrada y verificada mediante `BACKEND#83`, squash `0787e1f2a0d7e38340d135d0882495dcf65f18a8`, con runs verdes `46796709391` de PR y `46800186721` post-merge, ambos `PLATFORM_FULL`.
+- Próxima acción: integrar y verificar el único Pull Request backend de `AC-JAXON-113`, eliminar la rama y emitir el reporte externo final único.
 - Evidencia remota verificada: `AUTOMATION-COLLECTOR#6`, squash `5bec06539b7fa3014e8231cde84b960bf4f74a50`, tuvo runs verdes `38935923442` y `38935999273`; `BACKEND#18`, squash `12c877b9f890e48e47bc338dcee024b155b92e09`, tuvo runs verdes `38936213131` y `38941377804`.
 - Evidencia remota de `OLA2-TSK-001a`: `AUTOMATION-COLLECTOR#7`, squash `cb324b498b7e0f13324c7485a167c2999cac9683`, tuvo runs verdes `39192254745` y `39192308664`; `FRONTEND#11`, squash `a173c0816a104851561635831235c08d4bf8f4b7`, tuvo runs verdes `39192380140` y `39192566258`; `BACKEND#23`, squash `478d5cae56c73a28c88783e123b8e635d6c1ff12`, tuvo runs verdes `39192945194` y `39194236599`.
 - Evidencia remota de `OLA2-RSL-001a`: `AUTOMATION-COLLECTOR#8`, squash `bc508336af7c2082a2a36e20c1dd180d4507c169`, tuvo runs verdes `39254574671` de PR y `39254685186` post-merge.
@@ -102,9 +102,9 @@ Antes de proponer una acción o implementación:
 
 ## Regla de continuidad
 
-- No reabrir AC-JAXON-001..112 salvo contradicción documental real o instrucción expresa; el trabajo actual está delimitado por `AC-JAXON-112`.
+- No reabrir AC-JAXON-001..113 salvo contradicción documental real o instrucción expresa; el trabajo actual está delimitado por `AC-JAXON-113`.
 - `DESIGN_READY` != `IMPLEMENTATION_READY` != `PRODUCTION_READY`.
-- `IMPLEMENTATION_READY` se evalúa por alcance concreto; `OLA7-QA-001a` y `OLA7-DR-001a` están integradas y verificadas; `OLA7-OBS-001a` está localmente verificada, pendiente de integración.
+- `IMPLEMENTATION_READY` se evalúa por alcance concreto; `OLA7-QA-001a`, `OLA7-DR-001a` y `OLA7-OBS-001a` están integradas y verificadas; `OLA7-SEC-001a` está localmente verificada, pendiente de integración.
 - Decidido/documentado != implementado != verificado.
 - Los `POR_DECIDIR` restantes son deliberados y están ligados a Production, organización, evidencia o scope futuro; no rellenarlos artificialmente.
 - No asumir autorización de código, Git, GitHub, despliegues o infraestructura Production a partir de la aprobación de los Lotes 49--54 ni de la finalización de los incrementos backend/frontend ya verificados.

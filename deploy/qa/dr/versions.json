@@ -17,14 +17,20 @@
       "image": "docker.io/restic/restic@sha256:c6d6b4616e3980854c0cbb929c8a063549d5b61ee5ba422c0a4d3c3724b6ca91",
       "allowedVulnerabilities": [
         "CVE-2026-107494",
-        "CVE-2026-124709"
+        "CVE-2026-124709",
+        "CVE-2026-140044"
       ],
       "packages": [
+        "busybox",
+        "busybox-binsh",
         "libcrypto3",
-        "libssl3"
+        "libssl3",
+        "ssl_client"
       ],
-      "expiresAt": "2026-12-15",
-      "policy": "Expires immediately when an official corrected restic image exists; any additional HIGH/CRITICAL finding blocks; not valid for Production."
+      "expiresAt": "2027-01-14",
+      "policy": "Expires immediately when an official corrected restic image exists; any additional HIGH/CRITICAL finding blocks; not valid for Production.",
+      "scannedAt": "2026-12-15",
+      "maxDays": 30
     }
   },
   "trivy": {
