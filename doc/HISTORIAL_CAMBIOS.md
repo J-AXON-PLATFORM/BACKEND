@@ -7,8 +7,11 @@ excepción, y Tempo a 3.1.2 y Grafana a 13.3.3-ubuntu, con excepciones exactas
 por digest. Renueva la excepción restic de la verificación DR añadiendo
 `CVE-2026-140044` y fija busybox 1.37.0-r32 (y `krb5-libs` 1.22.4-r0 en la
 fixture) en las imágenes Alpine de test/DR. Toda excepción queda ligada a
-digest, con plazo máximo de 30 días y vencimiento 2027-01-14. Sincroniza el
-cierre real de `OLA7-OBS-001a` (`BACKEND#83`). `PRODUCTION_READY = NO`.
+digest, con plazo máximo de 30 días y vencimiento 2027-01-14. La fixture SFTPGo
+Local/Test pasa a Go 1.26.12, `x/net` v0.64.0 y `pkg/sftp` v1.13.13 por
+`govulncheck` y `klauspost/compress` v1.20.2 por Trivy; omite solo el test
+upstream DSA `TestUserPublicKey`. Sincroniza el cierre real de `OLA7-OBS-001a` (`BACKEND#83`).
+`PRODUCTION_READY = NO`.
 
 ---
 
