@@ -25,17 +25,25 @@ EXPECTED_IMAGES = {
     "tempo": "docker.io/grafana/tempo@sha256:0bbb23581e6fae1f08479ecf5cca5de12d516570e27947f6b785eb8c077f2c2d",
     "alloy": "docker.io/grafana/alloy@sha256:482fa9d30ae826d1ad5379d9ce4977776f3189b3b1f8375586baa0aa540255c4",
 }
+GO_WAVE_2026_12 = {
+    "CVE-2026-97044",
+    "CVE-2026-97047",
+    "CVE-2026-97048",
+    "CVE-2026-97049",
+    "CVE-2026-97053",
+}
 EXPECTED_ALLOWLISTS = {
     "grafana": {
         "CVE-2026-136270",
         "CVE-2026-137181",
         "CVE-2026-21728",
         "CVE-2026-28377",
-    },
-    "prometheus": set(),
-    "loki": set(),
-    "tempo": {"GHSA-vf52-ppm4-c35w"},
-    "alloy": set(),
+    }
+    | GO_WAVE_2026_12,
+    "prometheus": set(GO_WAVE_2026_12),
+    "loki": set(GO_WAVE_2026_12),
+    "tempo": {"GHSA-vf52-ppm4-c35w"} | GO_WAVE_2026_12,
+    "alloy": {"CVE-2026-97044", "CVE-2026-97047"},
 }
 MAX_EXCEPTION_DAYS = 30
 EXPECTED_DASHBOARDS = {

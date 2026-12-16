@@ -18,18 +18,25 @@
       "allowedVulnerabilities": [
         "CVE-2026-107494",
         "CVE-2026-124709",
-        "CVE-2026-140044"
+        "CVE-2026-140044",
+        "CVE-2026-97044",
+        "CVE-2026-97047",
+        "CVE-2026-97048",
+        "CVE-2026-97049",
+        "CVE-2026-97053"
       ],
       "packages": [
         "busybox",
         "busybox-binsh",
+        "golang.org/x/net",
         "libcrypto3",
         "libssl3",
-        "ssl_client"
+        "ssl_client",
+        "stdlib"
       ],
       "expiresAt": "2027-01-14",
       "policy": "Expires immediately when an official corrected restic image exists; any additional HIGH/CRITICAL finding blocks; not valid for Production.",
-      "scannedAt": "2026-12-15",
+      "scannedAt": "2026-12-16",
       "maxDays": 30
     }
   },

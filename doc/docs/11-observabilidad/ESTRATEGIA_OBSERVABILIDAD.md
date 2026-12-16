@@ -32,7 +32,7 @@ En Local, la exportación OTLP está desactivada por defecto. Solo la exportaci�
 - Cinco dashboards provisionados que distinguen cero, error y `SIN SEÑAL`.
 - Alertas locales sobre métricas reales, con duración, severidad, mínimo de tráfico en ratios/percentiles y runbook (`deploy/qa/observability/RUNBOOK.md`); `NoData` no equivale a OK.
 - La caída total del plano no afecta readiness ni operaciones del core.
-- Excepciones de vulnerabilidad exclusivamente QA, exactas por digest, con plazo máximo de 30 días y vencimiento actual 2027-01-14 para Grafana y Tempo; Prometheus, Loki y Alloy sin excepción. Documentadas en el manifiesto y el runbook.
+- Excepciones de vulnerabilidad exclusivamente QA, exactas por digest, con plazo máximo de 30 días y vencimiento actual 2027-01-14 para las cinco imágenes (ola Go stdlib/`x/net` del 2026-12-16 en todas, además de las CVE propias de Grafana y Tempo). Documentadas en el manifiesto y el runbook.
 
 Limitación aceptada por LUIS el 2026-12-01: el backend actual no emite líneas de log por petición ordinaria, por lo que en QA real no es posible localizar un log por `correlationId` de una petición normal; la cadena log→traza está probada en aislamiento y funcionará sin cambios de observabilidad cuando el backend registre peticiones, lo que requiere una tarea posterior y autorización propia.
 

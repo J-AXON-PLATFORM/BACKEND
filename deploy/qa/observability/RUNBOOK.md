@@ -51,9 +51,14 @@ other HIGH/CRITICAL finding blocks. Not valid for Production; no precedent.
 
 | Image | Allowed findings | Compensating controls (all tested) |
 |---|---|---|
-| Grafana 13.3.3-ubuntu | CVE-2026-136270, CVE-2026-137181, CVE-2026-21728, CVE-2026-28377 | Zanzana/OpenFGA disabled, RBAC primary engine, OpenFGA HTTP/gRPC disabled, every OpenFGA cache off, reconciler off, `Check`/`BatchCheck`/`ListObjects` return 404, OpenFGA counters stay 0, a single QA admin, anonymous and signup off, no plugin install/preinstall/update checks, loopback only |
-| Tempo 3.1.2 | GHSA-vf52-ppm4-c35w | no published port, internal network only, OTLP only from Alloy, no JWK/OIDC/JOSE/auth or external key processing, no HTML endpoint, CPU/memory limits |
-| Prometheus 3.17.0, Loki 3.7.11, Alloy 1.23.0 | none | — |
+| Grafana 13.3.3-ubuntu | CVE-2026-136270, CVE-2026-137181, CVE-2026-21728, CVE-2026-28377, CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97053 | Zanzana/OpenFGA disabled, RBAC primary engine, OpenFGA HTTP/gRPC disabled, every OpenFGA cache off, reconciler off, `Check`/`BatchCheck`/`ListObjects` return 404, OpenFGA counters stay 0, a single QA admin, anonymous and signup off, no plugin install/preinstall/update checks, loopback only |
+| Tempo 3.1.2 | GHSA-vf52-ppm4-c35w, CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97053 | no published port, internal network only, OTLP only from Alloy, no JWK/OIDC/JOSE/auth or external key processing, no HTML endpoint, CPU/memory limits |
+| Prometheus 3.17.0, Loki 3.7.11 | CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97053 | no published port, internal network only, CPU/memory limits |
+| Alloy 1.23.0 | CVE-2026-97044, CVE-2026-97047 | no published port, internal network only, read-only log mount, CPU/memory limits |
+
+The Go stdlib/`x/net` findings (fixed in Go 1.26.12/1.27.5 and `x/net` v0.64.0)
+appeared in the Trivy database on 2026-12-16, before any official rebuilt image
+existed; remove them as soon as corrected official images are adopted.
 
 `./scripts/verify-qa-observability.sh supply-chain` re-scans each digest with
 Trivy 0.75.0 and fails if the finding set is not exactly the allowlist, if any

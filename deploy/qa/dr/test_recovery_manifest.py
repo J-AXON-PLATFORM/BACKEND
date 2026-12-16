@@ -145,6 +145,13 @@ class ResticScanExceptionTest(unittest.TestCase):
             ("CVE-2026-140044", "HIGH", "busybox"),
             ("CVE-2026-140044", "HIGH", "busybox-binsh"),
             ("CVE-2026-140044", "HIGH", "ssl_client"),
+            ("CVE-2026-97044", "HIGH", "golang.org/x/net"),
+            ("CVE-2026-97044", "HIGH", "stdlib"),
+            ("CVE-2026-97047", "HIGH", "golang.org/x/net"),
+            ("CVE-2026-97047", "HIGH", "stdlib"),
+            ("CVE-2026-97048", "HIGH", "stdlib"),
+            ("CVE-2026-97049", "HIGH", "stdlib"),
+            ("CVE-2026-97053", "HIGH", "stdlib"),
         ]
 
     def days(self):

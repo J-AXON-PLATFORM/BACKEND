@@ -42,14 +42,19 @@
       "source": "https://github.com/grafana/grafana",
       "securityScan": {
         "scanner": "aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa",
-        "scannedAt": "2026-12-15",
+        "scannedAt": "2026-12-16",
         "critical": 0,
-        "high": 4,
+        "high": 9,
         "allowedVulnerabilities": [
           "CVE-2026-136270",
           "CVE-2026-137181",
           "CVE-2026-21728",
-          "CVE-2026-28377"
+          "CVE-2026-28377",
+          "CVE-2026-97044",
+          "CVE-2026-97047",
+          "CVE-2026-97048",
+          "CVE-2026-97049",
+          "CVE-2026-97053"
         ],
         "boundReference": "docker.io/grafana/grafana@sha256:bf485071a5b0c70b4b76872b23176411110e2886c1624023bf05a5f29baf7c54",
         "exceptionExpiresAt": "2027-01-14",
@@ -63,10 +68,19 @@
       "source": "https://github.com/prometheus/prometheus",
       "securityScan": {
         "scanner": "aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa",
-        "scannedAt": "2026-12-15",
+        "scannedAt": "2026-12-16",
         "critical": 0,
-        "high": 0,
-        "allowedVulnerabilities": []
+        "high": 5,
+        "allowedVulnerabilities": [
+          "CVE-2026-97044",
+          "CVE-2026-97047",
+          "CVE-2026-97048",
+          "CVE-2026-97049",
+          "CVE-2026-97053"
+        ],
+        "boundReference": "docker.io/prom/prometheus@sha256:d186bac2228c7c13e8e5f882c19239eaea083061282dc8e9586450fcea049bc9",
+        "exceptionExpiresAt": "2027-01-14",
+        "scope": "QA_LOCAL_ONLY"
       }
     },
     "loki": {
@@ -76,10 +90,19 @@
       "source": "https://github.com/grafana/loki",
       "securityScan": {
         "scanner": "aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa",
-        "scannedAt": "2026-12-15",
+        "scannedAt": "2026-12-16",
         "critical": 0,
-        "high": 0,
-        "allowedVulnerabilities": []
+        "high": 5,
+        "allowedVulnerabilities": [
+          "CVE-2026-97044",
+          "CVE-2026-97047",
+          "CVE-2026-97048",
+          "CVE-2026-97049",
+          "CVE-2026-97053"
+        ],
+        "boundReference": "docker.io/grafana/loki@sha256:a553c31d41ebd82bc676c87835bbfd6d7625b5382d1884fe124fc81de01c3461",
+        "exceptionExpiresAt": "2027-01-14",
+        "scope": "QA_LOCAL_ONLY"
       }
     },
     "tempo": {
@@ -89,10 +112,15 @@
       "source": "https://github.com/grafana/tempo",
       "securityScan": {
         "scanner": "aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa",
-        "scannedAt": "2026-12-15",
+        "scannedAt": "2026-12-16",
         "critical": 0,
-        "high": 1,
+        "high": 6,
         "allowedVulnerabilities": [
+          "CVE-2026-97044",
+          "CVE-2026-97047",
+          "CVE-2026-97048",
+          "CVE-2026-97049",
+          "CVE-2026-97053",
           "GHSA-vf52-ppm4-c35w"
         ],
         "boundReference": "docker.io/grafana/tempo@sha256:0bbb23581e6fae1f08479ecf5cca5de12d516570e27947f6b785eb8c077f2c2d",
@@ -107,10 +135,16 @@
       "source": "https://github.com/grafana/alloy",
       "securityScan": {
         "scanner": "aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa",
-        "scannedAt": "2026-12-15",
+        "scannedAt": "2026-12-16",
         "critical": 0,
-        "high": 0,
-        "allowedVulnerabilities": []
+        "high": 2,
+        "allowedVulnerabilities": [
+          "CVE-2026-97044",
+          "CVE-2026-97047"
+        ],
+        "boundReference": "docker.io/grafana/alloy@sha256:482fa9d30ae826d1ad5379d9ce4977776f3189b3b1f8375586baa0aa540255c4",
+        "exceptionExpiresAt": "2027-01-14",
+        "scope": "QA_LOCAL_ONLY"
       }
     }
   },
