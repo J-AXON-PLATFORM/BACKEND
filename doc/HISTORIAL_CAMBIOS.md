@@ -12,7 +12,9 @@ observabilidad y de restic, sin imágenes oficiales corregidas. Toda excepción
 queda ligada a digest, con plazo máximo de 30 días y vencimiento 2027-01-14. La fixture SFTPGo
 Local/Test pasa a Go 1.26.12, `x/net` v0.64.0 y `pkg/sftp` v1.13.13 por
 `govulncheck` y `klauspost/compress` v1.20.2 por Trivy; omite solo el test
-upstream DSA `TestUserPublicKey`. Sincroniza el cierre real de `OLA7-OBS-001a` (`BACKEND#83`).
+upstream DSA `TestUserPublicKey`. La imagen backend actualiza su base runtime
+`eclipse-temurin:25-jre-noble` por `CVE-2026-136270` (glibc) y se publica como
+Development tras el merge, con autorización expresa. Sincroniza el cierre real de `OLA7-OBS-001a` (`BACKEND#83`).
 `PRODUCTION_READY = NO`.
 
 ---
