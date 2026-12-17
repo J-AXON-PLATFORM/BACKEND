@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## Excepciones CVE del 2026-12-17 -- AC-JAXON-114, 2026-12-17
+
+`OLA7-SEC-001b` añade `CVE-2026-97050` (Go stdlib) y `CVE-2026-150246`
+(shadow-utils, sin corrección publicada) a las excepciones exactas de las
+imágenes afectadas, y hace que el escaneo bloqueante de la imagen backend
+acepte solo una excepción exacta ligada a la base runtime del `Dockerfile`.
+Todas vencen el 2027-01-14. No publica imágenes. `PRODUCTION_READY = NO`.
+
+---
+
 ## Renovación y retirada de excepciones CVE QA/DR -- AC-JAXON-113, 2026-12-15
 
 `OLA7-SEC-001a` actualiza Prometheus a v3.17.0 y Alloy a v1.23.0, ambos sin

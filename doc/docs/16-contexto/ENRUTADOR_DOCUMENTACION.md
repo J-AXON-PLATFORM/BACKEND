@@ -46,7 +46,7 @@ Si la respuesta es no, no cargarlo.
 
 ## Instancia J-AXON -- ruta inmediata CKP-JAXON-005
 
-Estado: baseline `DESIGN_READY`; Lotes 30--54 y AC-JAXON-059..113 aprobados; OLA 6 está funcionalmente cerrada, n8n permanece `DIFERIDO_CONDICIONAL`, `OLA7-QA-001a`, `OLA7-DR-001a` y `OLA7-OBS-001a` están integradas/verificadas y `OLA7-SEC-001a` está verificada localmente, pendiente de integración backend. `PRODUCTION_READY = NO`.
+Estado: baseline `DESIGN_READY`; Lotes 30--54 y AC-JAXON-059..114 aprobados; OLA 6 está funcionalmente cerrada, n8n permanece `DIFERIDO_CONDICIONAL`, `OLA7-QA-001a`, `OLA7-DR-001a` y `OLA7-OBS-001a` están integradas/verificadas y `OLA7-SEC-001a` está verificada localmente, pendiente de integración backend. `PRODUCTION_READY = NO`.
 
 Estado remoto histórico verificado el 2026-10-07: la organización oficial nueva `J-AXON-PLATFORM` contiene los repositorios privados `BACKEND`, `FRONTEND` y `AUTOMATION-COLLECTOR`, correspondientes a los nombres lógicos canónicos `backend`, `frontend` y `automation-collector`; `backend` fue inicializado y publicado mediante `TEC-GIT-001C`.
 

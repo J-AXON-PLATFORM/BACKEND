@@ -137,6 +137,7 @@ jobs:
           python3 scripts/ci/test-image-change-plan.py
           python3 scripts/ci/test-infrastructure-image.py
           python3 scripts/ci/test-development-image.py
+          python3 scripts/ci/test-backend-image-scan.py
           python3 -m unittest deploy/qa/dr/test_recovery_manifest.py
 
       - name: Set up Java 25
@@ -364,13 +365,7 @@ jobs:
           (github.event_name == 'push' &&
           github.ref == 'refs/heads/develop' &&
           env.CI_LEVEL != 'DOCS_ONLY')
-        run: >-
-          docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock
-          aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa
-          image --db-repository ghcr.io/aquasecurity/trivy-db:2
-          --db-repository public.ecr.aws/aquasecurity/trivy-db:2
-          --exit-code 1 --severity HIGH,CRITICAL --scanners vuln --no-progress
-          jaxon-backend:ci
+        run: ./scripts/scan-backend-image.sh jaxon-backend:ci
 
       - name: Verify Development image publisher
         if: >-
@@ -597,13 +592,7 @@ jobs:
       - name: Scan image pulled by digest
         env:
           DIGEST_REF: ${{ steps.publish.outputs.digest-ref }}
-        run: >-
-          docker run --rm --volume /var/run/docker.sock:/var/run/docker.sock
-          aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa
-          image --db-repository ghcr.io/aquasecurity/trivy-db:2
-          --db-repository public.ecr.aws/aquasecurity/trivy-db:2
-          --exit-code 1 --severity HIGH,CRITICAL --scanners vuln --no-progress
-          "${DIGEST_REF}"
+        run: ./scripts/scan-backend-image.sh "${DIGEST_REF}"
 
       - name: Install verified GitHub CLI
         env:

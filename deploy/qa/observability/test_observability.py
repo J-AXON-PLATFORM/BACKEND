@@ -30,6 +30,7 @@ GO_WAVE_2026_12 = {
     "CVE-2026-97047",
     "CVE-2026-97048",
     "CVE-2026-97049",
+    "CVE-2026-97050",
     "CVE-2026-97053",
 }
 EXPECTED_ALLOWLISTS = {
@@ -38,12 +39,13 @@ EXPECTED_ALLOWLISTS = {
         "CVE-2026-137181",
         "CVE-2026-21728",
         "CVE-2026-28377",
+        "CVE-2026-150246",
     }
     | GO_WAVE_2026_12,
     "prometheus": set(GO_WAVE_2026_12),
-    "loki": set(GO_WAVE_2026_12),
+    "loki": GO_WAVE_2026_12 - {"CVE-2026-97050"},
     "tempo": {"GHSA-vf52-ppm4-c35w"} | GO_WAVE_2026_12,
-    "alloy": {"CVE-2026-97044", "CVE-2026-97047"},
+    "alloy": {"CVE-2026-97044", "CVE-2026-97047", "CVE-2026-150246"},
 }
 MAX_EXCEPTION_DAYS = 30
 EXPECTED_DASHBOARDS = {

@@ -51,10 +51,11 @@ other HIGH/CRITICAL finding blocks. Not valid for Production; no precedent.
 
 | Image | Allowed findings | Compensating controls (all tested) |
 |---|---|---|
-| Grafana 13.3.3-ubuntu | CVE-2026-136270, CVE-2026-137181, CVE-2026-21728, CVE-2026-28377, CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97053 | Zanzana/OpenFGA disabled, RBAC primary engine, OpenFGA HTTP/gRPC disabled, every OpenFGA cache off, reconciler off, `Check`/`BatchCheck`/`ListObjects` return 404, OpenFGA counters stay 0, a single QA admin, anonymous and signup off, no plugin install/preinstall/update checks, loopback only |
-| Tempo 3.1.2 | GHSA-vf52-ppm4-c35w, CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97053 | no published port, internal network only, OTLP only from Alloy, no JWK/OIDC/JOSE/auth or external key processing, no HTML endpoint, CPU/memory limits |
-| Prometheus 3.17.0, Loki 3.7.11 | CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97053 | no published port, internal network only, CPU/memory limits |
-| Alloy 1.23.0 | CVE-2026-97044, CVE-2026-97047 | no published port, internal network only, read-only log mount, CPU/memory limits |
+| Grafana 13.3.3-ubuntu | CVE-2026-136270, CVE-2026-137181, CVE-2026-150246, CVE-2026-21728, CVE-2026-28377, CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, CVE-2026-97053 | Zanzana/OpenFGA disabled, RBAC primary engine, OpenFGA HTTP/gRPC disabled, every OpenFGA cache off, reconciler off, `Check`/`BatchCheck`/`ListObjects` return 404, OpenFGA counters stay 0, a single QA admin, anonymous and signup off, no plugin install/preinstall/update checks, loopback only |
+| Tempo 3.1.2 | GHSA-vf52-ppm4-c35w, CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, CVE-2026-97053 | no published port, internal network only, OTLP only from Alloy, no JWK/OIDC/JOSE/auth or external key processing, no HTML endpoint, CPU/memory limits |
+| Prometheus 3.17.0 | CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, CVE-2026-97053 | no published port, internal network only, CPU/memory limits |
+| Loki 3.7.11 | CVE-2026-97044, CVE-2026-97047, CVE-2026-97048, CVE-2026-97049, CVE-2026-97053 | no published port, internal network only, CPU/memory limits |
+| Alloy 1.23.0 | CVE-2026-150246, CVE-2026-97044, CVE-2026-97047 | no published port, internal network only, read-only log mount, CPU/memory limits |
 
 The Go stdlib/`x/net` findings (fixed in Go 1.26.12/1.27.5 and `x/net` v0.64.0)
 appeared in the Trivy database on 2026-12-16, before any official rebuilt image
@@ -70,6 +71,24 @@ exposure changes.
 When an official corrected image appears: stop using the exception, update the
 digest, re-run all gates and remove the allowlist. After the expiry the gates
 fail closed; do not extend the date without a new explicit authorization.
+
+### Procedure when the vulnerability database adds findings
+
+The Trivy database is refreshed daily, so an unchanged image can start failing.
+When a gate reports `vulnerability set is not exact`, `restic scan: FAIL` or
+`backend image scan: FAIL`:
+
+1. Re-run `./scripts/verify-qa-observability.sh supply-chain`,
+   `./deploy/qa/dr/verify-local-dr.sh` and
+   `./scripts/scan-backend-image.sh jaxon-backend:ci` to list the exact new IDs.
+2. Check whether an official corrected image or base exists. If it does, adopt
+   it by digest and remove the exception; this is always preferred.
+3. Otherwise, request a scoped authorization to add the exact IDs to the
+   existing exception (`deploy/qa/manifest.json`, `deploy/qa/dr/versions.json`
+   or `security/backend-image-vulnerability-exception.json`), updating
+   `scannedAt` and keeping the expiry within 30 days.
+4. A finding that disappears must also be removed: stale exceptions fail.
+5. CRITICAL findings are never accepted; `--ignore-unfixed` is not used.
 
 ## Preconditions
 
