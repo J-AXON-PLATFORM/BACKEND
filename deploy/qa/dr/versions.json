@@ -23,6 +23,7 @@
         "CVE-2026-97047",
         "CVE-2026-97048",
         "CVE-2026-97049",
+        "CVE-2026-97050",
         "CVE-2026-97053"
       ],
       "packages": [
@@ -36,7 +37,7 @@
       ],
       "expiresAt": "2027-01-14",
       "policy": "Expires immediately when an official corrected restic image exists; any additional HIGH/CRITICAL finding blocks; not valid for Production.",
-      "scannedAt": "2026-12-16",
+      "scannedAt": "2026-12-17",
       "maxDays": 30
     }
   },

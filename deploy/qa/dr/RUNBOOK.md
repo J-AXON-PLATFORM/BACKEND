@@ -101,7 +101,7 @@ no newer official image as of 2026-12-15) ships Alpine `libcrypto3`/`libssl3`
 `busybox-binsh`, `ssl_client` 1.37.0-r31 (`CVE-2026-140044`). The static Go
 `restic` binary does not link OpenSSL. Since 2026-12-16 the binary itself
 (Go 1.27.4, `x/net` v0.62.0) also reports `CVE-2026-97044`, `CVE-2026-97047`,
-`CVE-2026-97048`, `CVE-2026-97049` and `CVE-2026-97053`; they are included in
+`CVE-2026-97048`, `CVE-2026-97049`, `CVE-2026-97050` and `CVE-2026-97053`; they are included in
 the same exact exception until an official rebuilt image exists. `verify_restic_scan.py` accepts only
 that exact finding set and package set, for that exact digest, only for this
 local DR verification, for at most 30 days from `scannedAt` (renewed by

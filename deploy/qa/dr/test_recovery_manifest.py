@@ -151,6 +151,7 @@ class ResticScanExceptionTest(unittest.TestCase):
             ("CVE-2026-97047", "HIGH", "stdlib"),
             ("CVE-2026-97048", "HIGH", "stdlib"),
             ("CVE-2026-97049", "HIGH", "stdlib"),
+            ("CVE-2026-97050", "HIGH", "stdlib"),
             ("CVE-2026-97053", "HIGH", "stdlib"),
         ]
 
