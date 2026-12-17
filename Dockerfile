@@ -12,7 +12,7 @@ COPY doc/contracts/discovery/1.0/ doc/contracts/discovery/1.0/
 RUN ./mvnw --batch-mode --no-transfer-progress -DskipTests package && \
     cp target/jaxon-backend-*.jar /workspace/application.jar
 
-FROM eclipse-temurin:25-jre-noble@sha256:d9a39a23634650173f1e2bbc176227af9728587ecf0f4b62d53e9355cd7a19ab
+FROM eclipse-temurin:25-jre-noble@sha256:4d4dcd22a86e89648ddee73ca484ae307df38d26c33a7475fe0b0458d2da2c0e
 
 ARG VCS_REF=unknown
 ARG IMAGE_VERSION=0.1.0-SNAPSHOT

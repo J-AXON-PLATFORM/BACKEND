@@ -21,7 +21,14 @@ def verify(report: dict, versions: dict, today: date) -> None:
             raise ValueError("restic exception is not limited to local DR verification")
         if exception.get("image") != restic["image"]:
             raise ValueError("restic exception is not bound to the pinned digest")
-        if today > date.fromisoformat(exception["expiresAt"]):
+        expiry = date.fromisoformat(exception["expiresAt"])
+        scanned = date.fromisoformat(exception["scannedAt"])
+        max_days = int(exception["maxDays"])
+        if max_days > 30:
+            raise ValueError("restic exception renewal limit exceeds 30 days")
+        if (expiry - scanned).days > max_days:
+            raise ValueError(f"restic exception exceeds {max_days} days from scannedAt")
+        if today > expiry:
             raise ValueError(f"restic exception expired on {exception['expiresAt']}")
     findings = [
         vulnerability

@@ -1,4 +1,4 @@
-ARG GO_IMAGE=docker.io/library/golang@sha256:dc40a13b61304647ed7e5d581d246b86413dfc29d63c6d018310feb93cd98fc0
+ARG GO_IMAGE=docker.io/library/golang@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff
 ARG RUNTIME_IMAGE=gcr.io/distroless/static-debian13@sha256:e2e927ec666bae08560abb3c55d0659eceabb657f56b6782ab500a9fc7f555e3
 
 FROM ${GO_IMAGE} AS source
@@ -19,15 +19,21 @@ RUN curl --proto '=https' --tlsv1.2 --fail --location --silent --show-error \
     && rm /tmp/sftpgo.tar.gz \
     && test "$(sed -n 's/^[[:space:]]*version = "\([^"]*\)"/\1/p' internal/version/version.go)" = "2.7.6"
 
-# These are the only upstream dependency changes. They fix CVE-2026-78669, CVE-2026-116587
-# and CVE-2026-128085 (GO-2026-6974); go get raises the OpenTelemetry release train together.
+# These are the only upstream dependency changes. They fix CVE-2026-78669, CVE-2026-116587,
+# CVE-2026-128085 (GO-2026-6974), GO-2026-7051/7052 (x/net), GO-2026-7077 (pkg/sftp)
+# and CVE-2026-116591 (klauspost/compress);
+# go get raises the OpenTelemetry release train together.
 RUN GOFLAGS=-mod=mod go get \
-        golang.org/x/net@v0.62.0 \
+        golang.org/x/net@v0.64.0 \
+        github.com/pkg/sftp@v1.13.13 \
+        github.com/klauspost/compress@v1.20.2 \
         github.com/go-jose/go-jose/v4@v4.1.6 \
         go.opentelemetry.io/otel/sdk@v1.47.0 \
         go.opentelemetry.io/otel/trace@v1.47.0 \
         go.opentelemetry.io/otel/log@v1.47.0 \
-    && test "$(go list -m -f '{{.Version}}' golang.org/x/net)" = "v0.62.0" \
+    && test "$(go list -m -f '{{.Version}}' golang.org/x/net)" = "v0.64.0" \
+    && test "$(go list -m -f '{{.Version}}' github.com/pkg/sftp)" = "v1.13.13" \
+    && test "$(go list -m -f '{{.Version}}' github.com/klauspost/compress)" = "v1.20.2" \
     && test "$(go list -m -f '{{.Version}}' github.com/go-jose/go-jose/v4)" = "v4.1.6" \
     && test "$(go list -m -f '{{.Version}}' go.opentelemetry.io/otel)" = "v1.47.0" \
     && test "$(go list -m -f '{{.Version}}' go.opentelemetry.io/otel/metric)" = "v1.47.0" \
@@ -54,6 +60,9 @@ RUN CGO_ENABLED=1 sh -c 'go mod download \
     && go build -buildvcs=false -trimpath -ldflags "-s -w" -o /tmp/ipfilter-cache-prime'
 
 FROM upstream-test-cache AS upstream-tests
+# TestUserPublicKey is skipped by exact name only: it registers an ssh-dss key,
+# and golang.org/x/crypto v0.60.0 (required by x/net v0.64.0, which fixes
+# GO-2026-7051/7052) removed DSA support. Authorized under AC-JAXON-113.
 RUN CGO_ENABLED=1 sh -c 'go build \
         -buildvcs=false \
         -tags nopgxregisterdefaulttypes,disable_grpc_modules \
@@ -67,6 +76,7 @@ RUN CGO_ENABLED=1 sh -c 'go build \
     && ./sftpgo resetprovider --force \
     && go test \
         -tags nopgxregisterdefaulttypes,disable_grpc_modules \
+        -skip "^TestUserPublicKey\$" \
         -p 1 -timeout 15m ./...'
 
 FROM source AS binary

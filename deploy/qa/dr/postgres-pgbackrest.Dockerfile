@@ -41,7 +41,7 @@ LABEL org.opencontainers.image.title="J-AXON local DR verification PostgreSQL" \
 
 USER root
 
-RUN apk add --no-cache libbz2=1.0.8-r6 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 yaml=0.2.5-r2
+RUN apk add --no-cache busybox=1.37.0-r34 busybox-binsh=1.37.0-r34 krb5-libs=1.22.4-r0 libbz2=1.0.8-r6 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 ssl_client=1.37.0-r34 yaml=0.2.5-r2
 
 COPY --from=pgbackrest-build /opt/pgbackrest/usr/local/bin/pgbackrest /usr/local/bin/pgbackrest
 
